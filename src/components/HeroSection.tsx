@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { HERO_CHAPTERS } from '../lib/earthlyData';
 import { useEarthly } from '../context/EarthlyContext';
 
@@ -16,8 +16,6 @@ const MOTES = [
 
 export function HeroSection() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [progress, setProgress] = useState(0);
   const { user } = useEarthly();
 
   const chapter = HERO_CHAPTERS[activeIndex];
@@ -31,28 +29,12 @@ export function HeroSection() {
   }, []);
 
   useEffect(() => {
-    if (paused) return;
-
-    const tickMs = 80;
-    const start = performance.now();
-    const duration = chapter.durationMs;
-
     const id = window.setInterval(() => {
-      const elapsed = performance.now() - start;
-      const pct = Math.min(1, elapsed / duration);
-      setProgress(pct);
-      if (pct >= 1) {
-        setActiveIndex((prev) => (prev + 1) % HERO_CHAPTERS.length);
-      }
-    }, tickMs);
+      setActiveIndex((prev) => (prev + 1) % HERO_CHAPTERS.length);
+    }, chapter.durationMs);
 
     return () => window.clearInterval(id);
-  }, [activeIndex, paused, chapter.durationMs]);
-
-  const handleSelectChapter = (idx: number) => {
-    setActiveIndex(idx);
-    setProgress(0);
-  };
+  }, [activeIndex, chapter.durationMs]);
 
   return (
     <section
@@ -85,9 +67,7 @@ export function HeroSection() {
             <img
               src={chapter.imageSrc}
               alt={chapter.caption}
-              className={`h-full w-full object-cover will-change-transform ${
-                paused ? '' : chapter.motionClass
-              }`}
+              className={`h-full w-full object-cover will-change-transform ${chapter.motionClass}`}
             />
           )}
         </motion.div>
@@ -173,78 +153,6 @@ export function HeroSection() {
             )}
           </div>
         </motion.div>
-      </div>
-
-      {/* Bottom cinema chapter controls & scroll cue */}
-      <div className="absolute bottom-0 inset-x-0 z-20 mx-auto flex max-w-[1360px] items-end justify-between px-6 pb-7 md:px-10 md:pb-9">
-        {/* 4 chapter bars */}
-        <div className="flex flex-col gap-3">
-          <p className="hidden sm:block text-[0.76rem] font-mono tracking-[0.04em] text-[#F5F0E6]/74">
-            {chapter.caption}
-          </p>
-          <div className="flex items-center gap-2.5 sm:gap-4">
-            {HERO_CHAPTERS.map((item, idx) => {
-              const isCurrent = idx === activeIndex;
-              const isDone = idx < activeIndex;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => handleSelectChapter(idx)}
-                  aria-label={`Play reel ${item.index}: ${item.label}`}
-                  className="group flex flex-col items-start gap-1.5 text-left"
-                >
-                  <span
-                    className={`text-[0.68rem] font-mono tracking-[0.06em] transition-colors ${
-                      isCurrent ? 'text-[#F5F0E6]' : 'text-[#F5F0E6]/52 group-hover:text-[#F5F0E6]/82'
-                    }`}
-                  >
-                    {item.index} <span className="hidden md:inline">{item.label}</span>
-                  </span>
-                  <span className="relative h-[2px] w-11 sm:w-16 md:w-20 overflow-hidden rounded-full bg-[#F5F0E6]/28">
-                    <span
-                      className="absolute inset-y-0 left-0 bg-[#F3DFB9]"
-                      style={{
-                        width: isCurrent ? `${progress * 100}%` : isDone ? '100%' : '0%',
-                        transition: isCurrent ? 'width 80ms linear' : 'none',
-                      }}
-                    />
-                  </span>
-                </button>
-              );
-            })}
-
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? 'Play hero reel' : 'Pause hero reel'}
-              className="ml-1 inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#F5F0E6]/32 text-[#F5F0E6]/85 transition-colors hover:bg-[#F5F0E6]/14"
-            >
-              {paused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Quiet scroll-down cue */}
-        <button
-          type="button"
-          onClick={() => {
-            const target = document.getElementById('story');
-            const lenis = (window as unknown as { __earthlyLenis?: { scrollTo: (el: Element, opts?: object) => void } })
-              .__earthlyLenis;
-            if (target && lenis) {
-              lenis.scrollTo(target, { offset: -56, duration: 1.1 });
-            } else {
-              target?.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-          className="hidden sm:flex flex-col items-center gap-2 text-[#F5F0E6]/74 hover:text-[#F5F0E6] transition-colors"
-        >
-          <span className="text-[0.68rem] font-mono uppercase tracking-[0.18em]">Scroll</span>
-          <span className="relative h-10 w-[1px] overflow-hidden bg-[#F5F0E6]/22">
-            <span className="animate-scroll-line absolute inset-0 bg-[#F5F0E6]" />
-          </span>
-        </button>
       </div>
     </section>
   );
