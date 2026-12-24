@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-cursive: "Dancing Script", cursive;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #f5f0e6;
+  --color-linen: #ece4d5;
+  --color-sand: #e0d4be;
+  --color-loam: #1a140f;
+  --color-soil: #2c2017;
+  --color-bark: #4a3728;
+  --color-clay: #8c5a3c;
+  --color-terracotta: #c46346;
+  --color-terracotta-deep: #a94f35;
+  --color-canopy: #1e3f2b;
+  --color-leaf: #2f6842;
+  --color-moss: #5a7d5b;
+  --color-sage: #dce4d8;
+  --color-ink: #1d1814;
+  --color-ink-muted: #5c5349;
+}
+
+@layer base {
+  html {
+    background-color: #f5f0e6;
+    color: #1d1814;
+    font-family: var(--font-sans);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #f5f0e6;
+    color: #1d1814;
+  }
+
+  button,
+  a {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #2f6842;
+    outline-offset: 2px;
+  }
+}
+
+/* Smooth documentary camera motion for the four hero cinema chapters */
+@keyframes kenBurnsZoomIn {
+  0% {
+    transform: scale(1.02) translate3d(0%, 0%, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(-1.4%, -0.8%, 0);
+  }
+}
+
+@keyframes kenBurnsPanRight {
+  0% {
+    transform: scale(1.09) translate3d(-2%, 0.5%, 0);
+  }
+  100% {
+    transform: scale(1.03) translate3d(1.2%, -0.6%, 0);
+  }
+}
+
+@keyframes kenBurnsLift {
+  0% {
+    transform: scale(1.05) translate3d(0.6%, 1.6%, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-0.8%, -1.2%, 0);
+  }
+}
+
+@keyframes kenBurnsZoomOut {
+  0% {
+    transform: scale(1.12) translate3d(0.5%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(-0.6%, 0.6%, 0);
+  }
+}
+
+.hero-motion-0 {
+  animation: kenBurnsZoomIn 9s ease-out forwards;
+}
+
+.hero-motion-1 {
+  animation: kenBurnsLift 9s ease-out forwards;
+}
+
+.hero-motion-2 {
+  animation: kenBurnsPanRight 9s ease-out forwards;
+}
+
+.hero-motion-3 {
+  animation: kenBurnsZoomOut 9s ease-out forwards;
+}
+
+/* Subtle analog film grain over hero cinema reel */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 248, 232, 0.08) 1px, transparent 0);
+  background-size: 3px 3px;
+  opacity: 0.25;
+}
+
+/* Subtle vertical scroll-down hairline animation */
+@keyframes scrollHairline {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+    opacity: 0.2;
+  }
+  45% {
+    transform: scaleY(1);
+    transform-origin: top;
+    opacity: 0.9;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0.1;
+  }
+}
+
+.animate-scroll-line {
+  animation: scrollHairline 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Soft floating golden light motes over hero */
+@keyframes moteDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.6;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(38px, -90px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.hero-mote {
+  animation: moteDrift linear infinite;
+}
+
+/* Tabular figures for codes, coordinates, and points */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft subtle paper grain on warm light sections */
+.paper-texture {
+  background-color: #f5f0e6;
+  background-image: radial-gradient(rgba(74, 55, 40, 0.035) 0.75px, transparent 0.75px);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-motion-0,
+  .hero-motion-1,
+  .hero-motion-2,
+  .hero-motion-3,
+  .animate-scroll-line,
+  .hero-mote {
+    animation: none !important;
+  }
+}
