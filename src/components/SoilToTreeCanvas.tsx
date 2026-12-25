@@ -1,12 +1,23 @@
 import { useEffect, useRef } from 'react';
+import type { MotionValue } from 'framer-motion';
 
 interface SoilToTreeCanvasProps {
   /** Progress points in [0, 1000]. Can also pass 1000 to hold the mature celebration state. */
   points: number;
   /** Increment to trigger a gentle moisture ripple and golden pollen pulse when points arrive */
   pulseKey?: number;
-  /** Compact mode for the landing page preview */
-  compact?: boolean;
+  /** Live points source (e.g. scroll position). Overrides `points` without re-rendering React. */
+  pointsMotion?: MotionValue<number>;
+  /** Points to start from on mount, so the tree visibly grows up to `points` */
+  initialPoints?: number;
+  /** How quickly the tree catches up with its target. Lower is slower and more ceremonial. */
+  growSpeed?: number;
+  /** Horizontal position of the trunk, 0..1 */
+  originX?: number;
+  /** Height of the ground line, 0..1 */
+  groundLine?: number;
+  /** Multiplier over the automatic tree size */
+  scale?: number;
   /** Optional className for sizing container */
   className?: string;
 }
@@ -22,6 +33,11 @@ interface LeafDef {
 }
 
 interface BranchDef {
+  /** Limb this one grows out of, and where along it (1 = tip) */
+  parent: BranchDef | null;
+  attach: number;
+  /** Live geometry in canvas px, refreshed every frame */
+  live: { prog: number; x0: number; y0: number; cx: number; cy: number; x1: number; y1: number };
   x0: number;
   y0: number;
   cx: number;
@@ -49,6 +65,16 @@ interface SoilClod {
   r: number;
   rot: number;
   tone: number;
+}
+
+/** A golden drop of Green Points falling toward the root */
+interface PointDrop {
+  fromX: number;
+  fromY: number;
+  bend: number;
+  t: number;
+  dur: number;
+  size: number;
 }
 
 interface FallingLeaf {
@@ -88,8 +114,18 @@ function lerp(a: number, b: number, t: number) {
   return a + (b - a) * t;
 }
 
+/** Tree size in px for a given stage size. Shared with overlays that line up with the seed. */
+export function treeScaleFor(width: number, height: number, scale = 1) {
+  return Math.min(width * 0.54, height * 0.53) * scale;
+}
+
+/** Seed depth below the ground line, as a fraction of the tree scale */
+export const SEED_DEPTH = 0.062;
+
 function buildBotanicalModel() {
   const rng = mulberry32(20270412);
+  // Separate stream so the young foliage never changes the shape of the tree itself
+  const youngRng = mulberry32(811);
   const branches: BranchDef[] = [];
   const roots: RootDef[] = [];
   const clods: SoilClod[] = [];
@@ -103,7 +139,9 @@ function buildBotanicalModel() {
     width0: number,
     depth: number,
     maxDepth: number,
-    startAt: number
+    startAt: number,
+    parent: BranchDef | null = null,
+    attach = 1
   ) {
     const bend = (rng() - 0.5) * 0.24;
     const midAngle = angle + bend * 0.7;
@@ -134,7 +172,40 @@ function buildBotanicalModel() {
       }
     }
 
-    branches.push({ x0, y0, cx, cy, x1, y1, width0, width1, depth, startAt, endAt, leaves });
+    // First tufts on the young limbs, so a sapling is never a bare stick
+    if (depth < 2) {
+      const count = depth === 0 ? 9 : 11;
+      for (let i = 0; i < count; i++) {
+        leaves.push({
+          angle: youngRng() * Math.PI * 2,
+          dist: 0.012 + youngRng() * 0.07,
+          sizeX: 0.022 + youngRng() * 0.018,
+          sizeY: 0.01 + youngRng() * 0.008,
+          layer: (1 + Math.floor(youngRng() * 3)) as 1 | 2 | 3,
+          phase: youngRng() * Math.PI * 2,
+          appearAt: clamp01(startAt + 0.06 + youngRng() * 0.1),
+        });
+      }
+    }
+
+    const self: BranchDef = {
+      parent,
+      attach,
+      live: { prog: 0, x0: 0, y0: 0, cx: 0, cy: 0, x1: 0, y1: 0 },
+      x0,
+      y0,
+      cx,
+      cy,
+      x1,
+      y1,
+      width0,
+      width1,
+      depth,
+      startAt,
+      endAt,
+      leaves,
+    };
+    branches.push(self);
 
     if (depth >= maxDepth) return;
 
@@ -148,7 +219,7 @@ function buildBotanicalModel() {
           : (i - 1) * (0.48 + rng() * 0.22) + (rng() - 0.5) * 0.14;
       const childLen = length * (0.68 + rng() * 0.16);
       const childStart = Math.min(0.76, startAt + 0.09 + i * 0.025);
-      addBranch(x1, y1, endAngle + spread, childLen, width1 * 0.94, depth + 1, maxDepth, childStart);
+      addBranch(x1, y1, endAngle + spread, childLen, width1 * 0.94, depth + 1, maxDepth, childStart, self);
     }
 
     // Add side shoot lower on trunk and main limbs for natural Neem/Guava fullness
@@ -161,7 +232,9 @@ function buildBotanicalModel() {
         width0 * 0.48,
         1,
         maxDepth,
-        0.48
+        0.48,
+        self,
+        0.72
       );
       addBranch(
         lerp(x0, x1, 0.8),
@@ -171,7 +244,9 @@ function buildBotanicalModel() {
         width0 * 0.45,
         1,
         maxDepth,
-        0.51
+        0.51,
+        self,
+        0.8
       );
     }
   }
@@ -243,17 +318,42 @@ const LEAF_PALETTE = [
   '#6E9D57', // golden morning rim leaf
 ];
 
+function hexLerp(a: string, b: string, t: number) {
+  const pa = parseInt(a.slice(1), 16);
+  const pb = parseInt(b.slice(1), 16);
+  const ch = (shift: number) => Math.round(lerp((pa >> shift) & 255, (pb >> shift) & 255, t));
+  return `rgb(${ch(16)}, ${ch(8)}, ${ch(0)})`;
+}
+
+/** Palmyra palms on the far bund: x position, height, crown size */
+const PALMS = [
+  [0.425, 0.06, 0.8],
+  [0.445, 0.082, 1],
+  [0.468, 0.068, 0.85],
+  [0.535, 0.045, 0.65],
+  [0.93, 0.08, 1],
+  [0.96, 0.062, 0.85],
+];
+
 const CELEBRATION_COLORS = ['#6E9D57', '#4B8250', '#C9A86A', '#D9B97E', '#8FBC6E'];
 
 export function SoilToTreeCanvas({
   points,
   pulseKey = 0,
-  compact = false,
+  pointsMotion,
+  initialPoints,
+  growSpeed = 2.6,
+  originX: originXFrac = 0.5,
+  groundLine = 0.74,
+  scale = 1,
   className = '',
 }: SoilToTreeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetProgressRef = useRef(clamp01(points / 1000));
-  const currentProgressRef = useRef(clamp01(points / 1000));
+  const currentProgressRef = useRef(clamp01((initialPoints ?? points) / 1000));
+  const dropsRef = useRef<PointDrop[]>([]);
+  const layoutRef = useRef({ originXFrac, groundLine, scale, growSpeed });
+  layoutRef.current = { originXFrac, groundLine, scale, growSpeed };
   const pulseRef = useRef(0);
   const modelRef = useRef<ReturnType<typeof buildBotanicalModel> | null>(null);
   const fallingLeavesRef = useRef<FallingLeaf[]>([]);
@@ -270,6 +370,18 @@ export function SoilToTreeCanvas({
   useEffect(() => {
     if (pulseKey > 0) {
       pulseRef.current = 1.0;
+      if (!reducedMotionRef.current) {
+        for (let i = 0; i < 22; i++) {
+          dropsRef.current.push({
+            fromX: (Math.random() - 0.5) * 0.9,
+            fromY: 0.55 + Math.random() * 0.45,
+            bend: (Math.random() - 0.5) * 0.3,
+            t: -i * 0.045 - Math.random() * 0.1,
+            dur: 0.8 + Math.random() * 0.5,
+            size: 2.4 + Math.random() * 3,
+          });
+        }
+      }
     }
   }, [pulseKey]);
 
@@ -284,6 +396,7 @@ export function SoilToTreeCanvas({
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let rafId = 0;
+    let onScreen = true;
     let lastTime = performance.now();
 
     function resizeCanvas() {
@@ -308,7 +421,9 @@ export function SoilToTreeCanvas({
       lastTime = now;
 
       const tSec = now * 0.001;
-      const speed = reducedMotionRef.current ? 1.0 : 2.6;
+      const layout = layoutRef.current;
+      if (pointsMotion) targetProgressRef.current = clamp01(pointsMotion.get() / 1000);
+      const speed = reducedMotionRef.current ? 60 : layout.growSpeed;
       const diff = targetProgressRef.current - currentProgressRef.current;
       currentProgressRef.current += diff * Math.min(1, dt * speed);
       if (Math.abs(diff) < 0.0005) currentProgressRef.current = targetProgressRef.current;
@@ -323,15 +438,22 @@ export function SoilToTreeCanvas({
       const H = canvas.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      const groundY = H * 0.74;
-      const originX = W * 0.5;
-      const treeScale = Math.min(W * 0.54, H * 0.53);
+      const groundY = H * layout.groundLine;
+      const originX = W * layout.originXFrac;
+      const treeScale = treeScaleFor(W, H, layout.scale);
+
+      // 2. Subtle wind value for organic sway
+      const wind = reducedMotionRef.current
+        ? 0
+        : Math.sin(tSec * 1.15) * 0.012 + Math.sin(tSec * 2.1 + 1.3) * 0.0045;
 
       // 1. Morning Sky Gradient — subtly warmer and richer as tree matures
       const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY + 10);
-      skyGrad.addColorStop(0, g > 0.7 ? '#D6E2D5' : '#DDE2DC');
-      skyGrad.addColorStop(0.55, g > 0.7 ? '#EDE7D7' : '#EFE9DC');
-      skyGrad.addColorStop(1, '#F5E7CE');
+      // Dawn over bare soil, clear mid-morning by the time the canopy closes
+      const day = smoothstep(0.1, 0.95, g);
+      skyGrad.addColorStop(0, hexLerp('#C3D9DC', '#A9D3DB', day));
+      skyGrad.addColorStop(0.55, hexLerp('#E6E6DC', '#D2E8DD', day));
+      skyGrad.addColorStop(1, hexLerp('#F7D5B0', '#F1F0CF', day));
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, W, groundY + 12);
 
@@ -377,7 +499,7 @@ export function SoilToTreeCanvas({
       }
 
       // Distant muted Tamil Nadu ridge & farmland haze
-      ctx.fillStyle = '#C9CEBF';
+      ctx.fillStyle = '#B7CBB8';
       ctx.beginPath();
       ctx.moveTo(0, groundY);
       ctx.bezierCurveTo(
@@ -401,8 +523,33 @@ export function SoilToTreeCanvas({
       ctx.closePath();
       ctx.fill();
 
+      // Palmyra palms standing on the bund
+      ctx.strokeStyle = '#8FA58C';
+      ctx.lineCap = 'round';
+      const palmUnit = Math.min(H, W * 0.9);
+      for (let i = 0; i < PALMS.length; i++) {
+        const [pxFrac, pH, crown] = PALMS[i];
+        const px = pxFrac * W;
+        const base = groundY - H * 0.02;
+        const top = base - palmUnit * (pH + 0.05);
+        ctx.lineWidth = Math.max(1, palmUnit * 0.0045);
+        ctx.beginPath();
+        ctx.moveTo(px, base);
+        ctx.lineTo(px + wind * palmUnit * 0.1, top);
+        ctx.stroke();
+        ctx.lineWidth = Math.max(1, palmUnit * 0.0032);
+        ctx.beginPath();
+        for (let k = 0; k < 15; k++) {
+          const a = -Math.PI * 1.22 + (k / 14) * Math.PI * 1.44;
+          const r = palmUnit * 0.026 * crown * (0.85 + ((k * 7) % 4) * 0.08);
+          ctx.moveTo(px + wind * palmUnit * 0.1, top);
+          ctx.lineTo(px + wind * palmUnit * 0.14 + Math.cos(a) * r, top + Math.sin(a) * r);
+        }
+        ctx.stroke();
+      }
+
       // Closer warm-sage midground field line
-      ctx.fillStyle = '#9BA68A';
+      ctx.fillStyle = '#86A56F';
       ctx.beginPath();
       ctx.moveTo(0, groundY + 2);
       ctx.bezierCurveTo(
@@ -433,11 +580,6 @@ export function SoilToTreeCanvas({
       ctx.beginPath();
       ctx.ellipse(originX - shadowReach * 0.18, groundY + 2, shadowReach, shadowReach * 0.14, 0, 0, Math.PI * 2);
       ctx.fill();
-
-      // 2. Subtle wind value for organic sway
-      const wind = reducedMotionRef.current
-        ? 0
-        : Math.sin(tSec * 1.15) * 0.012 + Math.sin(tSec * 2.1 + 1.3) * 0.0045;
 
       // 3. Draw Sprout / Sapling / Full Tree behind topsoil lip
       // 3a. Young Emerging Sprout (phases in from g=0.20, gracefully merges into sapling trunk by g=0.58)
@@ -556,23 +698,38 @@ export function SoilToTreeCanvas({
         // Render wooden branches (tapered organic segments with sunlight rim)
         for (let i = 0; i < branches.length; i++) {
           const b = branches[i];
-          const prog = smoothstep(b.startAt, b.endAt, g);
+          // A limb only extends once the limb it grows from is mostly formed,
+          // and it always starts from that limb's current position.
+          const par = b.parent;
+          const prog =
+            smoothstep(b.startAt, b.endAt, g) * (par ? smoothstep(0.5, 1, par.live.prog) : 1);
+          b.live.prog = prog;
           if (prog <= 0.005) continue;
 
           // Mature thickness continues filling gently as g reaches 1
-          const girthFactor = lerp(0.48, 1.08, smoothstep(b.startAt, 1.0, g));
-          const depthSway = wind * (b.depth + 0.6) * 0.72 * treeScale;
+          const girthFactor =
+            lerp(0.48, 1.08, smoothstep(b.startAt, 1.0, g)) * lerp(0.35, 1, prog);
+          const sway = wind * (b.depth === 0 ? 0.4 : 0.8) * treeScale * prog;
 
-          const x0 = b.x0 * treeScale + depthSway * Math.max(0, b.depth - 0.5) * 0.42;
-          const y0 = b.y0 * treeScale;
-          const cxRaw = lerp(b.x0, b.cx, prog) * treeScale;
-          const cyRaw = lerp(b.y0, b.cy, prog) * treeScale;
-          const x1Raw = lerp(b.x0, b.x1, prog) * treeScale;
-          const y1Raw = lerp(b.y0, b.y1, prog) * treeScale;
-          const cx = cxRaw + depthSway * 0.65;
-          const cy = cyRaw;
-          const x1 = x1Raw + depthSway;
-          const y1 = y1Raw;
+          let x0 = b.x0 * treeScale;
+          let y0 = b.y0 * treeScale;
+          if (par) {
+            const u = b.attach;
+            const k = 1 - u;
+            const pl = par.live;
+            x0 = k * k * pl.x0 + 2 * k * u * pl.cx + u * u * pl.x1;
+            y0 = k * k * pl.y0 + 2 * k * u * pl.cy + u * u * pl.y1;
+          }
+          const cx = x0 + (b.cx - b.x0) * prog * treeScale + sway * 0.4;
+          const cy = y0 + (b.cy - b.y0) * prog * treeScale;
+          const x1 = x0 + (b.x1 - b.x0) * prog * treeScale + sway;
+          const y1 = y0 + (b.y1 - b.y0) * prog * treeScale;
+          b.live.x0 = x0;
+          b.live.y0 = y0;
+          b.live.cx = cx;
+          b.live.cy = cy;
+          b.live.x1 = x1;
+          b.live.y1 = y1;
 
           const w0 = Math.max(1.2 * dpr, b.width0 * treeScale * girthFactor);
           const w1 = Math.max(0.8 * dpr, lerp(b.width0, b.width1, prog) * treeScale * girthFactor);
@@ -631,17 +788,18 @@ export function SoilToTreeCanvas({
           for (let i = 0; i < branches.length; i++) {
             const b = branches[i];
             if (b.leaves.length === 0) continue;
-            const prog = smoothstep(b.startAt, b.endAt, g);
-            if (prog < 0.35) continue;
+            const prog = b.live.prog;
+            if (prog < 0.2) continue;
 
-            const depthSway = wind * (b.depth + 0.6) * 0.72 * treeScale;
-            const tipX = lerp(b.x0, b.x1, prog) * treeScale + depthSway;
-            const tipY = lerp(b.y0, b.y1, prog) * treeScale;
+            const tipX = b.live.x1;
+            const tipY = b.live.y1;
 
             for (let j = 0; j < b.leaves.length; j++) {
               const lf = b.leaves[j];
               if (lf.layer !== layer) continue;
-              const lp = smoothstep(lf.appearAt - 0.06, Math.min(1, lf.appearAt + 0.14), g);
+              const lp =
+                smoothstep(lf.appearAt - 0.06, Math.min(1, lf.appearAt + 0.14), g) *
+                smoothstep(0.2, 0.7, prog);
               if (lp <= 0.02) continue;
 
               const flutter = reducedMotionRef.current
@@ -657,7 +815,10 @@ export function SoilToTreeCanvas({
               ctx.translate(lx, ly);
               ctx.rotate(lf.angle + flutter);
               ctx.beginPath();
-              ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+              // Pointed neem leaflet
+              ctx.moveTo(-rx, 0);
+              ctx.quadraticCurveTo(-rx * 0.1, -ry * 2.1, rx * 1.15, 0);
+              ctx.quadraticCurveTo(-rx * 0.1, ry * 2.1, -rx, 0);
               ctx.fill();
               ctx.restore();
             }
@@ -704,7 +865,10 @@ export function SoilToTreeCanvas({
       ctx.clip();
 
       // Subtle terracotta soil horizon wave band
-      ctx.fillStyle = 'rgba(130, 74, 46, 0.24)';
+      const bandGrad = ctx.createLinearGradient(0, soilTopY + H * 0.08, 0, H);
+      bandGrad.addColorStop(0, 'rgba(130, 74, 46, 0.26)');
+      bandGrad.addColorStop(1, 'rgba(130, 74, 46, 0)');
+      ctx.fillStyle = bandGrad;
       ctx.beginPath();
       ctx.moveTo(0, soilTopY + H * 0.1);
       ctx.bezierCurveTo(
@@ -715,8 +879,8 @@ export function SoilToTreeCanvas({
         W,
         soilTopY + H * 0.08
       );
-      ctx.lineTo(W, soilTopY + H * 0.22);
-      ctx.lineTo(0, soilTopY + H * 0.22);
+      ctx.lineTo(W, H);
+      ctx.lineTo(0, H);
       ctx.closePath();
       ctx.fill();
 
@@ -742,7 +906,7 @@ export function SoilToTreeCanvas({
       // Soil furrow pocket (Stage 0-1 texture)
       for (let i = 0; i < clods.length; i++) {
         const cl = clods[i];
-        const cx = originX + cl.x * W * 0.5;
+        const cx = W * 0.5 + cl.x * W * 0.5;
         const cy = soilTopY + cl.y * H * 0.85;
         const cr = cl.r * treeScale * 0.85;
         ctx.save();
@@ -798,7 +962,7 @@ export function SoilToTreeCanvas({
       const seedOut = 1 - smoothstep(0.46, 0.65, g);
       if (seedIn > 0.02 && seedOut > 0.02) {
         const sx = originX;
-        const sy = soilTopY + treeScale * 0.062;
+        const sy = soilTopY + treeScale * SEED_DEPTH;
         const sr = treeScale * 0.032 * lerp(0.6, 1.05, seedIn);
         ctx.save();
         ctx.translate(sx, sy);
@@ -895,6 +1059,36 @@ export function SoilToTreeCanvas({
         ctx.restore();
       }
 
+      // 5b. Green Points falling as golden drops and soaking into the root bed
+      if (dropsRef.current.length > 0) {
+        const alive: PointDrop[] = [];
+        for (const d of dropsRef.current) {
+          d.t += dt / d.dur;
+          if (d.t >= 1) continue;
+          alive.push(d);
+          if (d.t <= 0) continue;
+          const e = d.t * d.t;
+          const dx =
+            originX + d.fromX * treeScale * (1 - e) + Math.sin(d.t * Math.PI) * d.bend * treeScale;
+          const dy = lerp(groundY - d.fromY * treeScale, soilTopY + treeScale * SEED_DEPTH, e);
+          const r = d.size * dpr * (1 - e * 0.45);
+          const glow = ctx.createRadialGradient(dx, dy, 0, dx, dy, r * 3.4);
+          glow.addColorStop(0, 'rgba(255, 226, 120, 0.55)');
+          glow.addColorStop(1, 'rgba(255, 226, 120, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(dx, dy, r * 3.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#E9A92B';
+          ctx.beginPath();
+          ctx.moveTo(dx, dy - r * 2.1);
+          ctx.quadraticCurveTo(dx + r * 1.3, dy, dx, dy + r);
+          ctx.quadraticCurveTo(dx - r * 1.3, dy, dx, dy - r * 2.1);
+          ctx.fill();
+        }
+        dropsRef.current = alive;
+      }
+
       // 6. Celebration drifting botanical leaves & golden pollen when mature tree reached (g >= 0.96)
       if (!reducedMotionRef.current && (g >= 0.96 || pulse > 0.45)) {
         const targetCount = g >= 0.96 ? 18 : 8;
@@ -938,15 +1132,29 @@ export function SoilToTreeCanvas({
       }
       fallingLeavesRef.current = nextLeaves;
 
-      rafId = requestAnimationFrame(drawFrame);
+      if (onScreen) rafId = requestAnimationFrame(drawFrame);
     }
 
     rafId = requestAnimationFrame(drawFrame);
+
+    // Rest while scrolled out of view
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting === onScreen) return;
+      onScreen = entry.isIntersecting;
+      cancelAnimationFrame(rafId);
+      if (onScreen) {
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(drawFrame);
+      }
+    });
+    io.observe(canvas);
+
     return () => {
+      io.disconnect();
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [compact]);
+  }, [pointsMotion]);
 
   return (
     <canvas

@@ -210,7 +210,7 @@ export function EditProfileModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.22 }}
-          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-[#1A140F]/65 p-3 sm:items-center sm:p-6 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto overscroll-contain bg-humus/65 p-3 sm:items-center sm:p-6 backdrop-blur-[2px]"
           data-lenis-prevent
           onClick={onClose}
         >
@@ -224,17 +224,17 @@ export function EditProfileModal({
             aria-modal="true"
             aria-labelledby="edit-profile-title"
             data-lenis-prevent
-            className="relative my-auto flex w-full max-w-[500px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] flex-col overflow-hidden rounded-2xl bg-[#F5F0E6] shadow-[0_28px_80px_rgba(14,10,6,0.38)]"
+            className="relative my-auto flex w-full max-w-[500px] max-h-[calc(100dvh-1.5rem)] sm:max-h-[90dvh] flex-col overflow-hidden leaf-panel bg-mist shadow-[0_28px_80px_rgba(14,10,6,0.38)]"
           >
             {/* Header */}
-            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#1D1814]/10 px-5 py-4 sm:px-7 sm:py-5">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-ink/10 px-5 py-4 sm:px-7 sm:py-5">
               <div>
-                <p className="font-mono text-[0.7rem] uppercase tracking-[0.18em] text-[#2F6842]">
+                <p className="eyebrow text-leaf">
                   Account details
                 </p>
                 <h2
                   id="edit-profile-title"
-                  className="mt-1 text-[1.4rem] font-semibold tracking-[-0.02em] text-[#1D1814]"
+                  className="mt-1 text-[1.4rem] font-semibold tracking-[-0.02em] text-ink"
                 >
                   Edit profile
                 </h2>
@@ -243,7 +243,7 @@ export function EditProfileModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close edit profile modal"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1D1814]/15 text-[#4A4138] hover:border-[#1D1814]/40 hover:text-[#1D1814] transition-colors"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-ink/15 text-ink-soft hover:border-ink/40 hover:text-ink transition-colors"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -255,13 +255,13 @@ export function EditProfileModal({
                 className="flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7 space-y-5"
                 data-lenis-prevent
               >
-                <p className="text-[0.86rem] leading-[1.55] text-[#5C5349]">
+                <p className="text-[0.86rem] leading-[1.55] text-ink-soft">
                   Update your name, Instagram handle, or WhatsApp mobile number. Your{' '}
-                  <strong className="font-medium text-[#1D1814]">
+                  <strong className="font-medium text-ink">
                     {user.lifetime_points.toLocaleString('en-IN')} lifetime points
                   </strong>{' '}
                   and{' '}
-                  <strong className="font-medium text-[#1D1814]">
+                  <strong className="font-medium text-ink">
                     {user.trees_earned_count} earned {user.trees_earned_count === 1 ? 'tree' : 'trees'}
                   </strong>{' '}
                   will remain unchanged.
@@ -270,7 +270,7 @@ export function EditProfileModal({
                 {error && (
                   <div
                     role="alert"
-                    className="rounded-lg border border-[#C46346]/40 bg-[#C46346]/10 px-3.5 py-2.5 text-[0.84rem] text-[#7D321C]"
+                    className="rounded-lg border border-laterite/40 bg-laterite/10 px-3.5 py-2.5 text-[0.84rem] text-laterite-deep"
                   >
                     {error}
                   </div>
@@ -279,7 +279,7 @@ export function EditProfileModal({
                 {info && (
                   <div
                     role="status"
-                    className="flex items-start gap-2 rounded-lg border border-[#2F6842]/28 bg-[#DCE4D8]/65 px-3.5 py-2.5 text-[0.84rem] text-[#1E3F2B]"
+                    className="flex items-start gap-2 rounded-lg border border-leaf/28 bg-shootwash/65 px-3.5 py-2.5 text-[0.84rem] text-neem"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>{info}</span>
@@ -288,7 +288,7 @@ export function EditProfileModal({
 
                 {/* Full name */}
                 <div>
-                  <label htmlFor="edit-full-name" className="block text-[0.82rem] font-medium text-[#1D1814]">
+                  <label htmlFor="edit-full-name" className="block text-[0.82rem] font-medium text-ink">
                     Full name
                   </label>
                   <input
@@ -298,33 +298,33 @@ export function EditProfileModal({
                     onChange={(e) => setFullName(e.target.value)}
                     required
                     maxLength={80}
-                    className="mt-1.5 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-3.5 py-2.5 text-[0.94rem] text-[#1D1814] focus:border-[#1E3F2B]"
+                    className="mt-1.5 w-full rounded-lg border border-ink/18 bg-white px-3.5 py-2.5 text-[0.94rem] text-ink focus:border-neem"
                   />
                 </div>
 
                 {/* WhatsApp Mobile Number */}
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="edit-phone" className="block text-[0.82rem] font-medium text-[#1D1814]">
+                    <label htmlFor="edit-phone" className="block text-[0.82rem] font-medium text-ink">
                       WhatsApp mobile number
                     </label>
                     {isNewPhoneVerified ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#DCE4D8] px-2.5 py-0.5 font-mono text-[0.68rem] font-medium text-[#1E3F2B]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-shootwash px-2.5 py-0.5 font-mono text-[0.68rem] font-medium text-neem">
                         <CheckCircle2 className="h-3 w-3" />
                         Verified
                       </span>
                     ) : (
                       !phoneDigitsModified && (
-                        <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-[#5C5349]">
-                          <ShieldCheck className="h-3 w-3 text-[#2F6842]" />
+                        <span className="inline-flex items-center gap-1 font-mono text-[0.68rem] text-ink-soft">
+                          <ShieldCheck className="h-3 w-3 text-leaf" />
                           Linked
                         </span>
                       )
                     )}
                   </div>
 
-                  <div className="mt-1.5 flex overflow-hidden rounded-lg border border-[#1D1814]/18 bg-white/90 focus-within:border-[#1E3F2B] focus-within:ring-1 focus-within:ring-[#1E3F2B]/30">
-                    <span className="inline-flex items-center border-r border-[#1D1814]/12 bg-[#ECE4D5]/60 px-3.5 font-mono text-[0.88rem] text-[#4A4138]">
+                  <div className="mt-1.5 flex overflow-hidden rounded-lg border border-ink/18 bg-white focus-within:border-neem focus-within:ring-1 focus-within:ring-neem/30">
+                    <span className="inline-flex items-center border-r border-ink/12 bg-dew/60 px-3.5 font-mono text-[0.88rem] text-ink-soft">
                       +91
                     </span>
                     <input
@@ -334,17 +334,17 @@ export function EditProfileModal({
                       maxLength={10}
                       value={phoneDigits}
                       onChange={(e) => handlePhoneInput(e.target.value)}
-                      className="w-full bg-transparent px-3.5 py-2.5 font-mono text-[0.94rem] tracking-[0.04em] text-[#1D1814] focus:outline-none"
+                      className="w-full bg-transparent px-3.5 py-2.5 font-mono text-[0.94rem] tracking-[0.04em] text-ink focus:outline-none"
                     />
                   </div>
-                  <p className="mt-1.5 text-[0.78rem] text-[#5C5349]">
+                  <p className="mt-1.5 text-[0.78rem] text-ink-soft">
                     Please enter a WhatsApp-active mobile number
                   </p>
 
                   {/* WhatsApp OTP Verification Panel — shown whenever mobile number is changed */}
                   {phoneDigitsModified && !isNewPhoneVerified && (
-                    <div className="mt-3.5 rounded-xl border border-[#8C5A3C]/30 bg-[#ECE4D5]/65 p-4 space-y-3">
-                      <p className="text-[0.82rem] leading-[1.5] text-[#4A3728]">
+                    <div className="mt-3.5 rounded-xl border border-bark/30 bg-dew/65 p-4 space-y-3">
+                      <p className="text-[0.82rem] leading-[1.5] text-bark">
                         To re-link your WhatsApp updates, verify this new mobile number with a
                         4-digit OTP before saving changes.
                       </p>
@@ -354,7 +354,7 @@ export function EditProfileModal({
                           type="button"
                           onClick={handleSendOtp}
                           disabled={phoneDigits.length !== 10}
-                          className="w-full rounded-full bg-[#C46346] px-4 py-2.5 text-[0.86rem] font-medium text-[#F5F0E6] transition-colors hover:bg-[#A94F35] disabled:opacity-50"
+                          className="w-full btn-leaf bg-laterite px-4 py-2.5 text-[0.86rem] font-medium text-mist transition-colors hover:bg-laterite-deep disabled:opacity-50"
                         >
                           Send WhatsApp OTP
                         </button>
@@ -375,18 +375,18 @@ export function EditProfileModal({
                                 onChange={(e) => handleOtpChange(idx, e.target.value)}
                                 onKeyDown={(e) => handleOtpKeyDown(idx, e.key)}
                                 onPaste={handleOtpPaste}
-                                className="h-12 w-full rounded-lg border border-[#1D1814]/22 bg-white text-center font-mono text-[1.25rem] font-medium text-[#1D1814] focus:border-[#1E3F2B]"
+                                className="h-12 w-full rounded-lg border border-ink/22 bg-white text-center font-mono text-[1.25rem] font-medium text-ink focus:border-neem"
                               />
                             ))}
                           </div>
 
                           {otpPreview && (
-                            <p className="text-[0.76rem] text-[#5C5349]">
+                            <p className="text-[0.76rem] text-ink-soft">
                               Preview OTP:{' '}
                               <button
                                 type="button"
                                 onClick={() => setOtpDigits(otpPreview.split(''))}
-                                className="font-mono font-semibold text-[#1E3F2B] underline underline-offset-2"
+                                className="font-mono font-semibold text-neem underline underline-offset-2"
                               >
                                 {otpPreview}
                               </button>
@@ -397,7 +397,7 @@ export function EditProfileModal({
                             <button
                               type="button"
                               onClick={handleVerifyOtp}
-                              className="flex-1 rounded-full bg-[#1E3F2B] px-4 py-2.5 text-[0.85rem] font-medium text-[#F5F0E6] hover:bg-[#173222] transition-colors"
+                              className="flex-1 btn-leaf bg-neem px-4 py-2.5 text-[0.85rem] font-medium text-mist hover:bg-neem-deep transition-colors"
                             >
                               Verify WhatsApp OTP
                             </button>
@@ -405,7 +405,7 @@ export function EditProfileModal({
                               type="button"
                               onClick={handleSendOtp}
                               disabled={resendTimer > 0}
-                              className="rounded-full border border-[#1D1814]/18 px-3.5 py-2.5 text-[0.78rem] font-medium text-[#4A4138] disabled:opacity-50"
+                              className="btn-leaf border border-ink/18 px-3.5 py-2.5 text-[0.78rem] font-medium text-ink-soft disabled:opacity-50"
                             >
                               {resendTimer > 0 ? `${resendTimer}s` : 'Resend'}
                             </button>
@@ -418,8 +418,8 @@ export function EditProfileModal({
 
                 {/* Instagram Handle */}
                 <div>
-                  <label htmlFor="edit-instagram" className="block text-[0.82rem] font-medium text-[#1D1814]">
-                    Instagram handle <span className="font-normal text-[#7A7065]">(optional)</span>
+                  <label htmlFor="edit-instagram" className="block text-[0.82rem] font-medium text-ink">
+                    Instagram handle <span className="font-normal text-ink-soft">(optional)</span>
                   </label>
                   <input
                     id="edit-instagram"
@@ -428,27 +428,27 @@ export function EditProfileModal({
                     onChange={(e) => setInstagramId(e.target.value)}
                     maxLength={40}
                     placeholder="@yourhandle"
-                    className="mt-1.5 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-3.5 py-2.5 text-[0.94rem] text-[#1D1814] placeholder:text-[#968A7E] focus:border-[#1E3F2B]"
+                    className="mt-1.5 w-full rounded-lg border border-ink/18 bg-white px-3.5 py-2.5 text-[0.94rem] text-ink placeholder:text-ink-faint focus:border-neem"
                   />
-                  <p className="mt-1 text-[0.76rem] text-[#7A7065]">
+                  <p className="mt-1 text-[0.76rem] text-ink-soft">
                     Optional handle for Earthly Hall of Fame updates. Leave empty to remove.
                   </p>
                 </div>
               </div>
 
               {/* Pinned footer actions */}
-              <div className="flex shrink-0 items-center gap-3 border-t border-[#1D1814]/10 bg-[#F5F0E6] px-5 py-4 sm:px-7">
+              <div className="flex shrink-0 items-center gap-3 border-t border-ink/10 bg-mist px-5 py-4 sm:px-7">
                 <button
                   type="submit"
                   disabled={phoneDigitsModified && !isNewPhoneVerified}
-                  className="flex-1 rounded-full bg-[#1E3F2B] px-5 py-3 text-[0.9rem] font-medium text-[#F5F0E6] transition-colors hover:bg-[#173222] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="flex-1 btn-leaf bg-neem px-5 py-3 text-[0.9rem] font-medium text-mist transition-colors hover:bg-neem-deep disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   Save changes
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-full border border-[#1D1814]/18 px-5 py-3 text-[0.88rem] font-medium text-[#4A4138] hover:border-[#1D1814]/40 transition-colors"
+                  className="btn-leaf border border-ink/18 px-5 py-3 text-[0.88rem] font-medium text-ink-soft hover:border-ink/40 transition-colors"
                 >
                   Cancel
                 </button>

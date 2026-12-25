@@ -1,6 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, animate, motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
   ExternalLink,
@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
+import { Horizon } from '../components/Horizon';
 import { SoilToTreeCanvas } from '../components/SoilToTreeCanvas';
 import { TreeDedicationModal } from '../components/TreeDedicationModal';
 import { TreeDetailDrawer } from '../components/TreeDetailDrawer';
@@ -30,6 +31,46 @@ import { EarthlyTree, POINTS_PER_TREE } from '../types/earthly';
 interface LocationFlash {
   flash?: string;
   flashTone?: 'ok' | 'warn';
+}
+
+/** Time for the tree to finish growing before the dedication form opens over it */
+const UNLOCK_REVEAL_MS = 4800;
+
+/** Even spacing for the five milestones on the growth rail */
+const RAIL_POINTS = [0, 200, 400, 750, 1000];
+
+function railPercent(points: number) {
+  for (let i = 1; i < RAIL_POINTS.length; i++) {
+    if (points <= RAIL_POINTS[i]) {
+      const from = RAIL_POINTS[i - 1];
+      return (i - 1 + (points - from) / (RAIL_POINTS[i] - from)) * 25;
+    }
+  }
+  return 100;
+}
+
+/** Counts up or down to the new balance while the tree grows */
+function CountingNumber({ value, duration = 1.1 }: { value: number; duration?: number }) {
+  const [shown, setShown] = useState(value);
+  const shownRef = useRef(value);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (reduced) {
+      shownRef.current = value;
+      setShown(value);
+      return;
+    }
+    const controls = animate(shownRef.current, value, {
+      duration,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (v) => {
+        shownRef.current = v;
+        setShown(Math.round(v));
+      },
+    });
+    return () => controls.stop();
+  }, [value, duration, reduced]);
+  return <>{shown}</>;
 }
 
 export function DashboardPage() {
@@ -60,51 +101,70 @@ export function DashboardPage() {
   );
   const [pulseKey, setPulseKey] = useState(0);
   const [showCelebrationCanvas, setShowCelebrationCanvas] = useState(false);
+  const [treeToDedicate, setTreeToDedicate] = useState<EarthlyTree | null>(null);
+  const reducedMotion = useReducedMotion();
   const [selectedTree, setSelectedTree] = useState<EarthlyTree | null>(null);
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [previewControlsOpen, setPreviewControlsOpen] = useState(true);
 
   useEffect(() => {
-    if (newlyUnlockedTree) {
-      setShowCelebrationCanvas(true);
-      setPulseKey((k) => k + 1);
+    if (!newlyUnlockedTree) {
+      setTreeToDedicate(null);
+      return;
     }
-  }, [newlyUnlockedTree]);
+    // Points are full: let the tree grow all the way first, then ask for the dedication
+    setShowCelebrationCanvas(true);
+    setPulseKey((k) => k + 1);
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    const id = window.setTimeout(
+      () => setTreeToDedicate(newlyUnlockedTree),
+      reducedMotion ? 600 : UNLOCK_REVEAL_MS
+    );
+    return () => window.clearTimeout(id);
+  }, [newlyUnlockedTree, reducedMotion]);
+
+  // Banner clears itself once it has been read
+  useEffect(() => {
+    if (!statusMessage || statusMessage.tone === 'warn') return;
+    const id = window.setTimeout(() => setStatusMessage(null), 7000);
+    return () => window.clearTimeout(id);
+  }, [statusMessage]);
 
   // If visitor opened /dashboard directly without signing in, show clean gated prompt with instant preview option
   if (!user) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F0E6]">
+      <div className="flex min-h-screen flex-col bg-sky">
         <Navbar />
-        <main className="flex-1 flex items-center justify-center px-6 py-20">
-          <div className="max-w-[520px] text-center">
-            <p className="font-mono text-[0.74rem] uppercase tracking-[0.2em] text-[#5C5349]">
-              Customer Dashboard
-            </p>
-            <h1 className="mt-3 text-[2.1rem] font-semibold leading-[1.15] tracking-[-0.025em] text-[#1D1814]">
+        <main className="relative -mt-[64px] flex min-h-[100svh] flex-1 items-start justify-center overflow-hidden px-5 pb-[34svh] pt-[17svh] text-center">
+          <div className="absolute inset-0">
+            <SoilToTreeCanvas points={520} initialPoints={0} growSpeed={0.9} groundLine={0.84} scale={0.8} />
+          </div>
+          <div className="relative max-w-[640px]">
+            <p className="eyebrow text-neem">Customer Dashboard</p>
+            <h1 className="mt-3 text-[clamp(2.4rem,6vw,4.4rem)] leading-[0.96]">
               Sign in to see your living plot.
             </h1>
-            <p className="mt-3 text-[0.95rem] leading-[1.65] text-[#5C5349]">
+            <p className="mx-auto mt-5 max-w-[34rem] text-[1.05rem] leading-[1.55] text-ink/85">
               Use your WhatsApp-active mobile number to view your Green Points balance, watch your
               soil-to-tree progression, and inspect your planted tree records.
             </p>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to="/register"
-                className="rounded-full bg-[#1E3F2B] px-6 py-3 text-[0.92rem] font-medium text-[#F5F0E6] hover:bg-[#173222] transition-colors"
+                className="btn-leaf bg-neem px-6 py-3.5 font-semibold text-mist hover:bg-neem-deep"
               >
                 Create account
               </Link>
               <Link
                 to="/login"
-                className="rounded-full border border-[#1D1814]/22 px-6 py-3 text-[0.92rem] font-medium text-[#1D1814] hover:border-[#1D1814]/50 transition-colors"
+                className="btn-leaf border-2 border-ink/70 px-6 py-3 font-semibold hover:bg-ink hover:text-mist"
               >
                 Sign in
               </Link>
               <button
                 type="button"
                 onClick={signInDemoAccount}
-                className="w-full sm:w-auto text-[0.88rem] font-medium text-[#C46346] hover:underline underline-offset-4 px-3 py-2"
+                className="w-full px-3 py-2 font-semibold text-laterite-deep underline underline-offset-4 hover:text-ink sm:w-auto"
               >
                 Load preview account (Arjun Patel)
               </button>
@@ -129,9 +189,7 @@ export function DashboardPage() {
     if (res.ok) {
       setCodeInput('');
       setPulseKey((k) => k + 1);
-      if (!res.unlockedTrees || res.unlockedTrees.length === 0) {
-        setShowCelebrationCanvas(false);
-      }
+      if (!res.unlockedTrees?.length && !newlyUnlockedTree) setShowCelebrationCanvas(false);
     }
   };
 
@@ -141,7 +199,7 @@ export function DashboardPage() {
     setPulseKey((k) => k + 1);
     if (res.unlockedTrees && res.unlockedTrees.length > 0) {
       setShowCelebrationCanvas(true);
-    } else {
+    } else if (!newlyUnlockedTree) {
       setShowCelebrationCanvas(false);
     }
   };
@@ -154,6 +212,7 @@ export function DashboardPage() {
   };
 
   const handleResetPreview = () => {
+    clearNewlyUnlockedTree();
     resetCurrentCyclePreview();
     setShowCelebrationCanvas(false);
     setPulseKey((k) => k + 1);
@@ -181,416 +240,432 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F0E6] text-[#1D1814]">
+    <div className="flex min-h-screen flex-col bg-mist text-ink">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[1320px] px-6 py-10 md:px-10 md:py-12">
-        {/* Header Profile Row */}
-        <section className="flex flex-col gap-6 border-b border-[#1D1814]/12 pb-8 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="font-mono text-[0.74rem] uppercase tracking-[0.18em] text-[#5C5349]">
-              Earthly Growth Dashboard
-            </p>
-            <h1 className="mt-2 text-[clamp(1.95rem,3.4vw,2.75rem)] font-semibold leading-[1.12] tracking-[-0.025em]">
-              {user.full_name}
-            </h1>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p className="font-mono text-[0.82rem] text-[#5C5349]">
-                {user.phone_number}
-                {user.instagram_id ? ` · ${user.instagram_id}` : ''}
-              </p>
-              <button
-                type="button"
-                onClick={() => setEditProfileOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#1D1814]/18 bg-[#ECE4D5]/70 px-3 py-1 text-[0.78rem] font-medium text-[#1D1814] hover:border-[#1E3F2B] hover:text-[#1E3F2B] transition-colors"
-              >
-                <Pencil className="h-3 w-3" />
-                <span>Edit profile</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 sm:gap-8">
-            <div className="border-l border-[#1D1814]/14 pl-4">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-[#5C5349]">
-                Active cycle
-              </p>
-              <p className="mt-1 text-[1.65rem] font-semibold tabular leading-none text-[#1E3F2B]">
-                {user.current_points}
-                <span className="text-[0.9rem] font-normal text-[#6B6155]"> / 1,000</span>
-              </p>
-            </div>
-            <div className="border-l border-[#1D1814]/14 pl-4">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-[#5C5349]">
-                Lifetime pts
-              </p>
-              <p className="mt-1 text-[1.65rem] font-semibold tabular leading-none text-[#1D1814]">
-                {user.lifetime_points.toLocaleString('en-IN')}
-              </p>
-            </div>
-            <div className="border-l border-[#1D1814]/14 pl-4">
-              <p className="font-mono text-[0.7rem] uppercase tracking-[0.12em] text-[#5C5349]">
-                Trees earned
-              </p>
-              <p className="mt-1 inline-flex items-center gap-1.5 text-[1.65rem] font-semibold tabular leading-none text-[#C46346]">
-                <Trees className="h-5 w-5" />
-                {user.trees_earned_count}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Live Status Banner */}
-        <AnimatePresence>
-          {statusMessage && (
-            <motion.div
-              initial={{ opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              role="status"
-              className={`mt-6 flex items-center justify-between gap-4 rounded-xl border px-4 py-3.5 text-[0.89rem] ${
-                statusMessage.tone === 'ok'
-                  ? 'border-[#2F6842]/28 bg-[#DCE4D8]/65 text-[#1E3F2B]'
-                  : 'border-[#C46346]/40 bg-[#C46346]/10 text-[#7D321C]'
-              }`}
+      {/* Live status banner */}
+      <AnimatePresence>
+        {statusMessage && (
+          <motion.div
+            initial={{ opacity: 0, y: -16, x: '-50%' }}
+            animate={{ opacity: 1, y: 0, x: '-50%' }}
+            exit={{ opacity: 0, y: -16, x: '-50%' }}
+            transition={{ duration: 0.3 }}
+            role="status"
+            className={`fixed left-1/2 top-[76px] z-40 flex w-[calc(100%-2.5rem)] max-w-[600px] items-center justify-between gap-4 rounded-[4px_20px_4px_20px] px-5 py-3.5 text-[0.97rem] font-medium shadow-[0_12px_36px_rgba(18,36,26,0.22)] ${
+              statusMessage.tone === 'ok' ? 'bg-ink text-mist' : 'bg-laterite-deep text-mist'
+            }`}
+          >
+            <span className="flex items-center gap-2.5">
+              {statusMessage.tone === 'ok' && <CheckCircle2 className="h-5 w-5 shrink-0 text-shoot" />}
+              {statusMessage.text}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStatusMessage(null)}
+              className="shrink-0 text-[0.9rem] underline underline-offset-4"
             >
-              <span className="inline-flex items-center gap-2.5">
-                {statusMessage.tone === 'ok' && <CheckCircle2 className="h-4 w-4 shrink-0" />}
-                {statusMessage.text}
-              </span>
-              <button
-                type="button"
-                onClick={() => setStatusMessage(null)}
-                className="text-[0.8rem] font-medium underline underline-offset-2 opacity-75 hover:opacity-100"
-              >
-                Dismiss
-              </button>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              Dismiss
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-        {/* Centerpiece: Botanical Soil-to-Tree Living Plot + Redemption Sidebar */}
-        <section className="mt-8 grid gap-7 lg:grid-cols-[minmax(0,1fr)_350px] lg:items-start">
-          {/* Left: Custom procedural ground-to-tree stage */}
-          <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-2xl border border-[#1D1814]/14 bg-[#DDD8CC] h-[440px] sm:h-[520px] lg:h-[600px] shadow-[0_18px_45px_rgba(30,22,14,0.08)]">
-              <SoilToTreeCanvas points={displayedPoints} pulseKey={pulseKey} />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#1A140F]/68 via-[#1A140F]/28 to-transparent"
-              />
-
-              <div className="pointer-events-none absolute left-4 top-4 right-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-full bg-[#1A140F]/75 px-3.5 py-1.5 font-mono text-[0.72rem] tracking-[0.06em] text-[#F5F0E6]">
-                  TREE #{user.trees_earned_count + (showCelebrationCanvas ? 0 : 1)} · STAGE{' '}
-                  {stage.stage}
-                </span>
-                <span className="rounded-full bg-[#F5F0E6]/88 px-3.5 py-1.5 font-mono text-[0.72rem] font-medium text-[#1E3F2B]">
-                  {displayedPoints} / 1,000 Green Points
-                </span>
+      <main className="flex-1">
+        {/* The living plot: sky, tree and soil fill the first screen */}
+        <section className="relative -mt-[64px] bg-sky lg:min-h-[max(100svh,860px)]">
+          <div className="relative mx-auto grid max-w-[1360px] px-5 pt-[88px] sm:px-8 lg:min-h-[max(100svh,860px)] lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[1fr_auto] lg:gap-x-10 lg:px-10 lg:pb-7 lg:pt-[100px]">
+            {/* Member and balance */}
+            <div className="relative z-10 lg:pointer-events-none lg:max-w-[330px]">
+              <p className="eyebrow text-neem">Earthly Growth Dashboard</p>
+              <h1 className="mt-1.5 text-[clamp(2.4rem,4.4vw,3.9rem)] leading-[0.95]">
+                {user.full_name}
+              </h1>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.95rem] text-ink/80">
+                <p className="tabular">
+                  {user.phone_number}
+                  {user.instagram_id ? ` · ${user.instagram_id}` : ''}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setEditProfileOpen(true)}
+                  className="pointer-events-auto inline-flex items-center gap-1.5 py-1 font-semibold text-neem underline decoration-leaf/40 underline-offset-4 hover:decoration-leaf"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                  <span>Edit profile</span>
+                </button>
               </div>
 
-              <div className="pointer-events-none absolute bottom-4 left-5 right-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                <div className="max-w-[420px]">
-                  <p className="text-[1.15rem] font-semibold tracking-[-0.01em] text-[#F5F0E6]">
-                    {stage.title}
+              <div className="mt-6 lg:mt-9">
+                <p className="text-[0.95rem] font-semibold text-ink/80">Active cycle</p>
+                <p className="display tabular text-[clamp(4.2rem,7.4vw,6.6rem)] leading-[0.9] text-neem">
+                  <CountingNumber
+                    value={displayedPoints}
+                    duration={showCelebrationCanvas ? 3.2 : 1.1}
+                  />
+                  <span className="text-[1.3rem] tracking-normal text-ink/80"> / 1,000</span>
+                </p>
+              </div>
+              <div className="mt-5 flex gap-9">
+                <div>
+                  <p className="text-[0.95rem] text-ink/80">Lifetime pts</p>
+                  <p className="display tabular mt-0.5 text-[1.9rem] leading-none">
+                    {user.lifetime_points.toLocaleString('en-IN')}
                   </p>
-                  <p className="text-[0.84rem] leading-[1.45] text-[#F5F0E6]/80">
+                </div>
+                <div>
+                  <p className="text-[0.95rem] text-ink/80">Trees earned</p>
+                  <p className="display tabular mt-0.5 inline-flex items-center gap-1.5 text-[1.9rem] leading-none text-laterite-deep">
+                    <Trees className="h-6 w-6" />
+                    {user.trees_earned_count}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tree */}
+            <div className="relative -mx-5 -mt-10 h-[450px] sm:-mx-8 sm:h-[540px] lg:hidden">
+              <SoilToTreeCanvas
+                points={displayedPoints}
+                initialPoints={0}
+                pulseKey={pulseKey}
+                growSpeed={showCelebrationCanvas ? 1 : 2}
+                groundLine={0.76}
+                scale={1.15}
+              />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-sky to-transparent" />
+            </div>
+            <div className="absolute inset-y-0 left-1/2 hidden w-screen -translate-x-1/2 lg:block">
+              <SoilToTreeCanvas
+                points={displayedPoints}
+                initialPoints={0}
+                pulseKey={pulseKey}
+                growSpeed={showCelebrationCanvas ? 1 : 2}
+                originX={0.47}
+                groundLine={0.71}
+                scale={0.98}
+              />
+            </div>
+
+            {/* Redeem and preview controls */}
+            <aside className="relative z-10 order-last -mx-5 space-y-4 bg-humus px-5 pb-4 pt-6 sm:-mx-8 sm:px-8 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:p-0">
+              <div className="leaf-panel bg-mist p-6">
+                <h2 className="flex items-center gap-2.5 text-[1.45rem] leading-tight">
+                  <QrCode className="h-5 w-5 text-leaf" />
+                  Redeem a pack code
+                </h2>
+                <p className="mt-2 text-[0.96rem] leading-[1.5] text-ink-soft">
+                  Enter the fallback code printed inside your Earthly pack wrapper to add Green
+                  Points immediately.
+                </p>
+
+                <form onSubmit={handleRedeemSubmit} className="mt-4 space-y-3">
+                  <input
+                    type="text"
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                    placeholder="E8K2-M9X4"
+                    aria-label="Pack fallback code"
+                    className="w-full rounded-[4px] border-2 border-ink/25 bg-white px-4 py-3 text-center font-mono text-[1.2rem] uppercase tracking-[0.06em] text-ink placeholder:text-ink-faint focus:border-neem"
+                  />
+                  <button
+                    type="submit"
+                    className="btn-leaf w-full bg-neem px-5 py-3.5 font-semibold text-mist hover:bg-neem-deep"
+                  >
+                    Claim Green Points
+                  </button>
+                </form>
+
+                {unclaimedSampleCodes.length > 0 && (
+                  <div className="mt-4">
+                    <p className="text-[0.9rem] font-semibold text-ink-soft">Unused sample codes</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {unclaimedSampleCodes.map((c) => (
+                        <button
+                          key={c.qr_token}
+                          type="button"
+                          onClick={() => setCodeInput(c.fallback_code)}
+                          className="rounded-[4px] bg-dew px-2.5 py-1.5 font-mono text-[0.8rem] text-ink transition-colors hover:bg-shoot"
+                        >
+                          {c.fallback_code} (+{c.points_value})
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Interactive animation preview (frontend-first reviewer tool) */}
+              <div className="leaf-panel bg-shootwash p-5">
+                <button
+                  type="button"
+                  aria-expanded={previewControlsOpen}
+                  onClick={() => setPreviewControlsOpen((o) => !o)}
+                  className="flex w-full items-center justify-between text-left"
+                >
+                  <span className="inline-flex items-center gap-2 font-semibold">
+                    <SlidersHorizontal className="h-4 w-4" />
+                    Simulate growth stages
+                  </span>
+                  <span className="text-[0.9rem] text-ink-soft">
+                    {previewControlsOpen ? 'Hide' : 'Show'}
+                  </span>
+                </button>
+
+                {previewControlsOpen && (
+                  <div className="mt-3 space-y-2.5">
+                    <p className="text-[0.9rem] leading-[1.45] text-ink-soft">
+                      Test adding points to watch the soil-to-tree animation grow in real time and
+                      unlock a dedicated Tree record at 1,000 pts.
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePackSimulate('LDPE')}
+                        className="btn-leaf inline-flex items-center justify-center gap-1 bg-mist px-3 py-3 text-[0.95rem] font-semibold hover:bg-shoot"
+                      >
+                        <Plus className="h-4 w-4" />
+                        200 LDPE
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handlePackSimulate('COMPOSTABLE')}
+                        className="btn-leaf inline-flex items-center justify-center gap-1 bg-mist px-3 py-3 text-[0.95rem] font-semibold hover:bg-shoot"
+                      >
+                        <Plus className="h-4 w-4" />
+                        250 Comp.
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleFullTreeSimulate}
+                      className="btn-leaf w-full bg-laterite px-3 py-3 text-[0.95rem] font-semibold text-mist hover:bg-laterite-deep"
+                    >
+                      Reach 1,000 pts &amp; unlock a tree
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetPreview}
+                      className="inline-flex w-full items-center justify-center gap-1.5 py-1.5 text-[0.9rem] text-ink-soft hover:text-ink"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Reset current cycle to bare soil
+                    </button>
+                  </div>
+                )}
+              </div>
+            </aside>
+
+            {/* Stage and growth rail, set into the soil */}
+            <div className="relative z-10 -mx-5 bg-humus px-5 pt-1 text-mist sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:bg-transparent lg:p-0">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div className="max-w-[330px]">
+                  <p className="text-[0.95rem] font-semibold text-shoot">
+                    TREE #{user.trees_earned_count + (showCelebrationCanvas ? 0 : 1)} · STAGE{' '}
+                    {stage.stage}
+                  </p>
+                  <p className="display mt-0.5 text-[1.7rem] leading-tight">{stage.title}</p>
+                  <p className="mt-1 text-[0.95rem] leading-[1.45] text-mist/85">
                     {stage.description}
                   </p>
                 </div>
-                {!showCelebrationCanvas && (
-                  <p className="font-mono text-[0.74rem] text-[#F3DFB9]">
-                    {pointsRemaining} pts to next tree
+                <div className="sm:text-right">
+                  <p className="tabular text-[1rem] font-semibold">
+                    {displayedPoints} / 1,000 Green Points
                   </p>
-                )}
-              </div>
-            </div>
-
-            {/* Growth Progress Rail & Rollover Formula */}
-            <div className="rounded-2xl border border-[#1D1814]/12 bg-[#ECE4D5]/60 p-5">
-              <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#1D1814]/10">
-                <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-[#8C5A3C] via-[#4E804B] to-[#1E3F2B]"
-                  initial={false}
-                  animate={{ width: `${Math.min(100, (displayedPoints / POINTS_PER_TREE) * 100)}%` }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                />
+                  {!showCelebrationCanvas && (
+                    <p className="tabular text-[0.95rem] text-shoot">
+                      {pointsRemaining} pts to next tree
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-5 gap-2 text-center sm:text-left">
-                {GROWTH_STAGES.map((st) => {
-                  const reached = displayedPoints >= st.minPoints;
-                  return (
-                    <div key={st.stage}>
-                      <p
-                        className={`font-mono text-[0.7rem] ${
-                          reached ? 'font-medium text-[#1E3F2B]' : 'text-[#7A7065]'
-                        }`}
+              <div className="mt-6 pb-1">
+                <div className="relative h-[5px] bg-mist/22">
+                  <motion.div
+                    className="absolute inset-y-0 left-0 bg-shoot"
+                    initial={{ width: '0%' }}
+                    animate={{ width: `${railPercent(displayedPoints)}%` }}
+                    transition={{
+                      duration: showCelebrationCanvas ? 3.2 : 1.1,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                  />
+                  {GROWTH_STAGES.map((st, i) => (
+                    <span
+                      key={st.stage}
+                      aria-hidden="true"
+                      style={{ left: `${i * 25}%` }}
+                      className={`absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-[0_70%_0_70%] transition-colors duration-700 ${
+                        displayedPoints >= st.minPoints ? 'bg-shoot' : 'bg-[#7c6a5c]'
+                      } ${i === 0 ? 'translate-x-0' : ''} ${i === 4 ? '-translate-x-full' : ''}`}
+                    />
+                  ))}
+                </div>
+                <div className="relative mt-3.5 h-11">
+                  {GROWTH_STAGES.map((st, i) => {
+                    const reached = displayedPoints >= st.minPoints;
+                    return (
+                      <div
+                        key={st.stage}
+                        style={{ left: `${i * 25}%` }}
+                        className={`absolute whitespace-nowrap ${
+                          i === 0
+                            ? ''
+                            : i === 4
+                              ? '-translate-x-full text-right'
+                              : '-translate-x-1/2 text-center'
+                        } ${reached ? 'text-mist' : 'text-mist/72'}`}
                       >
-                        {st.rangeLabel}
-                      </p>
-                      <p
-                        className={`mt-0.5 text-[0.8rem] sm:text-[0.86rem] ${
-                          reached ? 'font-medium text-[#1D1814]' : 'text-[#7A7065]'
-                        }`}
-                      >
-                        {st.shortLabel}
-                      </p>
-                    </div>
-                  );
-                })}
+                        <p className="text-[0.88rem] font-semibold sm:text-[1rem]">{st.shortLabel}</p>
+                        <p className="tabular text-[0.74rem] sm:text-[0.86rem]">{st.rangeLabel}</p>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
-
-              <p className="mt-4 border-t border-[#1D1814]/10 pt-3 font-mono text-[0.74rem] text-[#5C5349]">
-                Rollover math: {user.lifetime_points} lifetime pts mod 1,000 ={' '}
-                <strong className="text-[#1D1814]">{user.current_points} pts</strong> toward Tree #
-                {user.trees_earned_count + 1} ({user.trees_earned_count} earned so far)
-              </p>
             </div>
           </div>
-
-          {/* Right: Redeem Code + Interactive Growth Preview Controls */}
-          <aside className="space-y-5">
-            {/* Code Redemption Card */}
-            <div className="rounded-2xl border border-[#1D1814]/12 bg-[#F5F0E6] p-6 shadow-[0_10px_28px_rgba(26,20,15,0.04)]">
-              <div className="flex items-center gap-2 text-[#1E3F2B]">
-                <QrCode className="h-4.5 w-4.5" />
-                <h2 className="text-[1.02rem] font-semibold tracking-[-0.01em] text-[#1D1814]">
-                  Redeem a pack code
-                </h2>
-              </div>
-              <p className="mt-2 text-[0.86rem] leading-[1.55] text-[#5C5349]">
-                Enter the fallback code printed inside your Earthly pack wrapper to add Green
-                Points immediately.
-              </p>
-
-              <form onSubmit={handleRedeemSubmit} className="mt-4 space-y-3">
-                <input
-                  type="text"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
-                  placeholder="E8K2-M9X4"
-                  aria-label="Pack fallback code"
-                  className="w-full rounded-lg border border-[#1D1814]/20 bg-white/90 px-4 py-3 font-mono text-[0.95rem] uppercase tracking-[0.08em] text-[#1D1814] placeholder:text-[#968A7E] focus:border-[#1E3F2B]"
-                />
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-[#1E3F2B] px-5 py-3 text-[0.9rem] font-medium text-[#F5F0E6] transition-colors hover:bg-[#173222]"
-                >
-                  Claim Green Points
-                </button>
-              </form>
-
-              {unclaimedSampleCodes.length > 0 && (
-                <div className="mt-4 border-t border-[#1D1814]/10 pt-3.5">
-                  <p className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#6B6155]">
-                    Unused sample codes
-                  </p>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {unclaimedSampleCodes.map((c) => (
-                      <button
-                        key={c.qr_token}
-                        type="button"
-                        onClick={() => setCodeInput(c.fallback_code)}
-                        className="rounded-md border border-[#1D1814]/15 bg-[#ECE4D5]/70 px-2.5 py-1 font-mono text-[0.74rem] text-[#1D1814] hover:border-[#1E3F2B] transition-colors"
-                      >
-                        {c.fallback_code} (+{c.points_value})
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Interactive Animation Preview Box (frontend-first reviewer tool) */}
-            <div className="rounded-2xl border border-[#8C5A3C]/28 bg-[#ECE4D5]/70 p-5">
-              <button
-                type="button"
-                onClick={() => setPreviewControlsOpen((o) => !o)}
-                className="flex w-full items-center justify-between text-left"
-              >
-                <span className="inline-flex items-center gap-2 font-mono text-[0.74rem] uppercase tracking-[0.12em] text-[#4A3728]">
-                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                  Simulate growth stages
-                </span>
-                <span className="text-[0.76rem] text-[#6B6155]">
-                  {previewControlsOpen ? 'Hide' : 'Show'}
-                </span>
-              </button>
-
-              {previewControlsOpen && (
-                <div className="mt-4 space-y-2.5">
-                  <p className="text-[0.81rem] leading-[1.5] text-[#5C5349]">
-                    Test adding points to watch the soil-to-tree animation grow in real time and
-                    unlock a dedicated Tree record at 1,000 pts.
-                  </p>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handlePackSimulate('LDPE')}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#1D1814]/16 bg-[#F5F0E6] px-3 py-2.5 text-[0.82rem] font-medium text-[#1D1814] hover:border-[#1E3F2B] transition-colors"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      200 LDPE
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handlePackSimulate('COMPOSTABLE')}
-                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-[#1D1814]/16 bg-[#F5F0E6] px-3 py-2.5 text-[0.82rem] font-medium text-[#1D1814] hover:border-[#1E3F2B] transition-colors"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      250 Comp.
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleFullTreeSimulate}
-                    className="w-full rounded-lg bg-[#C46346] px-3 py-2.5 text-[0.83rem] font-medium text-[#F5F0E6] hover:bg-[#A94F35] transition-colors"
-                  >
-                    Reach 1,000 pts &amp; unlock a tree
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleResetPreview}
-                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-1.5 text-[0.78rem] text-[#5C5349] hover:text-[#1D1814] transition-colors"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Reset current cycle to bare soil
-                  </button>
-                </div>
-              )}
-            </div>
-          </aside>
         </section>
 
-        {/* My Trees Section */}
-        <section className="mt-16 border-t border-[#1D1814]/12 pt-12">
+        {/* Deeper soil: the rollover maths */}
+        <section className="relative bg-humus pb-20 pt-6 text-mist md:pb-32">
+          <p className="tabular mx-auto max-w-[1360px] px-5 text-[1rem] text-mist/85 sm:px-8 lg:px-10">
+            Rollover math: {user.lifetime_points} lifetime pts mod 1,000 ={' '}
+            <strong className="text-shoot">{user.current_points} pts</strong> toward Tree #
+            {user.trees_earned_count + 1} ({user.trees_earned_count} earned so far)
+          </p>
+          <Horizon className="text-mist" />
+        </section>
+
+        {/* My Trees */}
+        <section className="mx-auto max-w-[1360px] px-5 pb-20 pt-10 sm:px-8 md:pb-28 lg:px-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[0.74rem] uppercase tracking-[0.18em] text-[#2F6842]">
-                My Trees
-              </p>
-              <h2 className="mt-1.5 text-[1.75rem] font-semibold tracking-[-0.02em] text-[#1D1814]">
+              <p className="eyebrow text-leaf">My Trees</p>
+              <h2 className="mt-1.5 text-[clamp(2rem,4vw,3.4rem)] leading-[1]">
                 Your allocated &amp; planted trees
               </h2>
             </div>
-            <p className="font-mono text-[0.8rem] text-[#5C5349]">
+            <p className="text-[1rem] text-ink-soft">
               {userTrees.length} {userTrees.length === 1 ? 'record' : 'records'} stored
             </p>
           </div>
 
           {userTrees.length === 0 ? (
-            <div className="mt-7 rounded-2xl border border-dashed border-[#1D1814]/22 bg-[#ECE4D5]/45 p-10 text-center">
-              <p className="text-[1.05rem] font-medium text-[#1D1814]">
+            <div className="leaf-panel mt-10 bg-dew px-6 py-14 text-center">
+              <p className="display text-[1.6rem]">
                 Your first tree is waiting at 1,000 Green Points.
               </p>
-              <p className="mx-auto mt-2 max-w-[420px] text-[0.9rem] text-[#5C5349]">
+              <p className="mx-auto mt-3 max-w-[460px] leading-[1.6] text-ink-soft">
                 Redeem pack codes above — or use the preview controls to reach 1,000 pts and see
                 how a tree ID, photograph, and Tamil Nadu location are recorded here.
               </p>
             </div>
           ) : (
-            <div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {userTrees.map((tree) => (
-                <article
+            <div className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+              {userTrees.map((tree, idx) => (
+                <motion.article
                   key={tree.tree_id}
+                  layout={!reducedMotion}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5 }}
                   onClick={() => setSelectedTree(tree)}
-                  className="group cursor-pointer overflow-hidden rounded-2xl border border-[#1D1814]/12 bg-[#ECE4D5]/50 transition-colors hover:border-[#1E3F2B]/45"
+                  className="group cursor-pointer"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#2C2017]">
+                  <div
+                    className={`${idx % 2 ? 'leaf-frame-flip' : 'leaf-frame'} aspect-[5/4] bg-dew`}
+                  >
                     <img
                       src={tree.photo_url}
                       alt={tree.species}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.06]"
                     />
+                  </div>
+                  <div className="mt-5 flex items-center justify-between gap-2">
+                    <span className="font-mono text-[0.86rem] font-medium text-leaf">
+                      {tree.tree_id}
+                    </span>
                     <span
-                      className={`absolute left-3.5 top-3.5 rounded-full px-3 py-1 font-mono text-[0.68rem] uppercase tracking-[0.08em] text-[#F5F0E6] ${
-                        tree.status === 'PLANTED' ? 'bg-[#1E3F2B]/92' : 'bg-[#C46346]/95'
+                      className={`rounded-[2px_10px_2px_10px] px-3 py-1 text-[0.82rem] font-semibold ${
+                        tree.status === 'PLANTED' ? 'bg-shoot text-ink' : 'bg-laterite text-mist'
                       }`}
                     >
                       {tree.status === 'PLANTED' ? 'Planted' : 'Pending planting'}
                     </span>
                   </div>
-                  <div className="p-5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[0.76rem] font-medium text-[#1E3F2B]">
-                        {tree.tree_id}
+                  <h3 className="mt-2 text-[1.55rem] leading-[1.1]">{tree.dedication_name}</h3>
+                  <p className="mt-1 text-ink-soft">{tree.species}</p>
+                  <p className="text-[0.95rem] text-ink-soft">
+                    {tree.location_label} · {formatShortDate(tree.planted_at ?? tree.allocated_at)}
+                  </p>
+                  <div className="mt-3 flex items-center justify-between text-[0.93rem]">
+                    <a
+                      href={googleMapsUrl(tree.gps_lat, tree.gps_lng)}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="tabular inline-flex items-center gap-1.5 py-1 font-medium text-neem hover:underline"
+                    >
+                      <MapPin className="h-4 w-4" />
+                      <span>
+                        {tree.gps_lat?.toFixed(4)}, {tree.gps_lng?.toFixed(4)}
                       </span>
-                      <span className="text-[0.76rem] text-[#6B6155]">
-                        {formatShortDate(tree.planted_at ?? tree.allocated_at)}
-                      </span>
-                    </div>
-                    <h3 className="mt-2 text-[1.12rem] font-semibold tracking-[-0.015em] text-[#1D1814]">
-                      {tree.dedication_name}
-                    </h3>
-                    <p className="mt-0.5 text-[0.87rem] text-[#5C5349]">{tree.species}</p>
-                    <p className="mt-1 text-[0.82rem] text-[#6B6155]">{tree.location_label}</p>
-
-                    <div className="mt-4 flex items-center justify-between border-t border-[#1D1814]/10 pt-3.5">
-                      <a
-                        href={googleMapsUrl(tree.gps_lat, tree.gps_lng)}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="inline-flex items-center gap-1 font-mono text-[0.74rem] text-[#1E3F2B] hover:underline"
-                      >
-                        <MapPin className="h-3.5 w-3.5" />
-                        <span>
-                          {tree.gps_lat?.toFixed(4)}, {tree.gps_lng?.toFixed(4)}
-                        </span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                      <span className="text-[0.78rem] font-medium text-[#4A4138] group-hover:text-[#1E3F2B]">
-                        Field record
-                      </span>
-                    </div>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      className="py-1 font-semibold underline decoration-leaf/40 underline-offset-4 group-hover:decoration-leaf"
+                    >
+                      Field record
+                    </button>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </div>
           )}
         </section>
 
-        {/* Activity Timeline */}
-        <section className="mt-16 border-t border-[#1D1814]/12 pt-12 pb-6">
-          <p className="font-mono text-[0.74rem] uppercase tracking-[0.18em] text-[#5C5349]">
-            Ledger history
-          </p>
-          <h2 className="mt-1.5 text-[1.4rem] font-semibold tracking-[-0.02em] text-[#1D1814]">
-            Recent activity
-          </h2>
-
-          <ul className="mt-5 divide-y divide-[#1D1814]/10 border-y border-[#1D1814]/10">
-            {activity.slice(0, 8).map((entry) => (
-              <li
-                key={entry.id}
-                className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="text-[0.92rem] font-medium text-[#1D1814]">{entry.label}</p>
-                  <p className="font-mono text-[0.75rem] text-[#6B6155]">{entry.detail}</p>
-                </div>
-                <div className="flex items-center gap-4">
-                  {entry.points_delta > 0 && (
-                    <span className="font-mono text-[0.82rem] font-medium text-[#2F6842]">
-                      +{entry.points_delta} pts
-                    </span>
-                  )}
-                  <span className="font-mono text-[0.74rem] text-[#7A7065]">
-                    {formatShortDate(entry.timestamp)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+        {/* Activity ledger */}
+        <section className="bg-dew">
+          <div className="mx-auto grid max-w-[1360px] gap-8 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
+            <div>
+              <p className="eyebrow text-leaf">Ledger history</p>
+              <h2 className="mt-1.5 text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1]">
+                Recent activity
+              </h2>
+            </div>
+            <ul className="divide-y divide-ink/15">
+              {activity.slice(0, 8).map((entry) => (
+                <li
+                  key={entry.id}
+                  className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 first:pt-0"
+                >
+                  <div>
+                    <p className="text-[1.05rem] font-semibold">{entry.label}</p>
+                    <p className="text-[0.93rem] text-ink-soft">{entry.detail}</p>
+                  </div>
+                  <div className="text-right">
+                    {entry.points_delta > 0 && (
+                      <p className="display tabular text-[1.35rem] leading-tight text-leaf">
+                        +{entry.points_delta} pts
+                      </p>
+                    )}
+                    <p className="text-[0.88rem] text-ink-soft">{formatShortDate(entry.timestamp)}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </main>
 
       <Footer />
 
       <TreeDedicationModal
-        tree={newlyUnlockedTree}
+        tree={treeToDedicate}
         userFirstName={firstName}
         onClose={handleModalClose}
         onSave={handleSaveDedication}

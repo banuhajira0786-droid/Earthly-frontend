@@ -87,27 +87,27 @@ export function AdminPortalPage() {
 
   if (!unlocked) {
     return (
-      <div className="min-h-screen flex flex-col bg-[#F5F0E6]">
+      <div className="min-h-screen flex flex-col bg-mist">
         <Navbar />
         <main className="flex-1 flex items-center justify-center px-6 py-20">
           <form
             onSubmit={handleUnlock}
-            className="w-full max-w-[440px] rounded-2xl border border-[#1D1814]/12 bg-[#ECE4D5]/60 p-8"
+            className="w-full max-w-[440px] leaf-panel border border-ink/12 bg-dew/60 p-8"
           >
-            <div className="flex items-center gap-2 text-[#1E3F2B]">
+            <div className="flex items-center gap-2 text-neem">
               <Lock className="h-4.5 w-4.5" />
-              <span className="font-mono text-[0.74rem] uppercase tracking-[0.16em]">
+              <span className="eyebrow">
                 Internal Operations
               </span>
             </div>
-            <h1 className="mt-3 text-[1.65rem] font-semibold tracking-[-0.02em] text-[#1D1814]">
+            <h1 className="mt-3 text-[1.65rem] font-semibold tracking-[-0.02em] text-ink">
               Earthly /admin portal
             </h1>
-            <p className="mt-2 text-[0.9rem] leading-[1.6] text-[#5C5349]">
+            <p className="mt-2 text-[0.9rem] leading-[1.6] text-ink-soft">
               Protected workspace for QR token CSV batches and field planting verification. In this
               frontend preview, submit to inspect the interface.
             </p>
-            <label htmlFor="admin-pass" className="mt-5 block text-[0.82rem] font-medium text-[#1D1814]">
+            <label htmlFor="admin-pass" className="mt-5 block text-[0.82rem] font-medium text-ink">
               Operator passphrase
             </label>
             <input
@@ -116,11 +116,11 @@ export function AdminPortalPage() {
               value={passkey}
               onChange={(e) => setPasskey(e.target.value)}
               placeholder="Preview access (any value)"
-              className="mt-1.5 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-4 py-2.5 text-[0.92rem] focus:border-[#1E3F2B]"
+              className="mt-1.5 w-full rounded-lg border border-ink/18 bg-white px-4 py-2.5 text-[0.92rem] focus:border-neem"
             />
             <button
               type="submit"
-              className="mt-5 w-full rounded-full bg-[#1E3F2B] px-5 py-3 text-[0.92rem] font-medium text-[#F5F0E6] hover:bg-[#173222] transition-colors"
+              className="mt-5 w-full btn-leaf bg-neem px-5 py-3 text-[0.92rem] font-medium text-mist hover:bg-neem-deep transition-colors"
             >
               Open operations preview
             </button>
@@ -132,20 +132,20 @@ export function AdminPortalPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F0E6]">
+    <div className="min-h-screen flex flex-col bg-mist">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[1320px] px-6 py-10 md:px-10 md:py-12">
-        <div className="flex flex-col gap-4 border-b border-[#1D1814]/12 pb-7 md:flex-row md:items-end md:justify-between">
+      <main className="flex-1 mx-auto w-full max-w-[1360px] px-5 py-10 sm:px-8 lg:px-10 md:py-12">
+        <div className="flex flex-col gap-4 border-b border-ink/12 pb-7 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="font-mono text-[0.74rem] uppercase tracking-[0.18em] text-[#C46346]">
+            <p className="eyebrow text-laterite">
               Internal Operations (/admin)
             </p>
-            <h1 className="mt-1.5 text-[2rem] font-semibold tracking-[-0.025em] text-[#1D1814]">
+            <h1 className="mt-1.5 text-[2rem] font-semibold tracking-[-0.025em] text-ink">
               QR Batches &amp; Planting Fulfillment
             </h1>
           </div>
-          <div className="flex gap-6 font-mono text-[0.8rem] text-[#5C5349]">
+          <div className="flex gap-6 font-mono text-[0.8rem] text-ink-soft">
             <span>{qrCodes.filter((q) => q.status === 'UNCLAIMED').length} unclaimed QR</span>
             <span>{pendingTrees.length} pending planting</span>
             <span>{plantedTrees.length} planted</span>
@@ -153,7 +153,7 @@ export function AdminPortalPage() {
         </div>
 
         {notice && (
-          <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#2F6842]/28 bg-[#DCE4D8]/65 px-4 py-3 text-[0.88rem] text-[#1E3F2B]">
+          <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-leaf/28 bg-shootwash/65 px-4 py-3 text-[0.88rem] text-neem">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{notice}</span>
           </div>
@@ -161,47 +161,47 @@ export function AdminPortalPage() {
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[0.85fr_1.15fr]">
           {/* QR Batch CSV Generator */}
-          <section className="rounded-2xl border border-[#1D1814]/12 bg-[#ECE4D5]/55 p-6">
-            <div className="flex items-center gap-2 text-[#1E3F2B]">
+          <section className="leaf-panel border border-ink/12 bg-dew/55 p-6">
+            <div className="flex items-center gap-2 text-neem">
               <QrCode className="h-4.5 w-4.5" />
-              <h2 className="text-[1.1rem] font-semibold text-[#1D1814]">
+              <h2 className="text-[1.1rem] font-semibold text-ink">
                 Generate QR CSV batch
               </h2>
             </div>
-            <p className="mt-2 text-[0.86rem] leading-[1.55] text-[#5C5349]">
+            <p className="mt-2 text-[0.86rem] leading-[1.55] text-ink-soft">
               Generates unambiguous 10-character tokens (excluding 0, O, I, 1) with hyphenated
               fallback codes for variable data printing.
             </p>
 
             <form onSubmit={handleGenerateAndDownload} className="mt-5 space-y-4">
               <div>
-                <label className="block text-[0.82rem] font-medium text-[#1D1814]">
+                <label className="block text-[0.82rem] font-medium text-ink">
                   Batch identifier
                 </label>
                 <input
                   type="text"
                   value={batchId}
                   onChange={(e) => setBatchId(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-3.5 py-2.5 font-mono text-[0.88rem]"
+                  className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3.5 py-2.5 font-mono text-[0.88rem]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[0.82rem] font-medium text-[#1D1814]">
+                  <label className="block text-[0.82rem] font-medium text-ink">
                     Pack line
                   </label>
                   <select
                     value={packType}
                     onChange={(e) => setPackType(e.target.value as PackType)}
-                    className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-3 py-2.5 text-[0.88rem]"
+                    className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3 py-2.5 text-[0.88rem]"
                   >
                     <option value="COMPOSTABLE">Compostable (250 pts)</option>
                     <option value="LDPE">Recycled LDPE (200 pts)</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[0.82rem] font-medium text-[#1D1814]">
+                  <label className="block text-[0.82rem] font-medium text-ink">
                     Label count
                   </label>
                   <input
@@ -210,21 +210,21 @@ export function AdminPortalPage() {
                     max={50}
                     value={batchCount}
                     onChange={(e) => setBatchCount(Number(e.target.value))}
-                    className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white/90 px-3.5 py-2.5 font-mono text-[0.88rem]"
+                    className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3.5 py-2.5 font-mono text-[0.88rem]"
                   />
                 </div>
               </div>
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3F2B] px-5 py-3 text-[0.9rem] font-medium text-[#F5F0E6] hover:bg-[#173222] transition-colors"
+                className="inline-flex w-full items-center justify-center gap-2 btn-leaf bg-neem px-5 py-3 text-[0.9rem] font-medium text-mist hover:bg-neem-deep transition-colors"
               >
                 <Download className="h-4 w-4" />
                 <span>Generate &amp; export printer CSV</span>
               </button>
 
               {lastBatchCsvCount !== null && (
-                <p className="font-mono text-[0.76rem] text-[#2F6842]">
+                <p className="font-mono text-[0.76rem] text-leaf">
                   Last export: {lastBatchCsvCount} records staged into browser ledger.
                 </p>
               )}
@@ -232,40 +232,40 @@ export function AdminPortalPage() {
           </section>
 
           {/* Pending Planting Queue */}
-          <section className="rounded-2xl border border-[#1D1814]/12 bg-[#F5F0E6] p-6">
-            <div className="flex items-center gap-2 text-[#C46346]">
+          <section className="leaf-panel border border-ink/12 bg-mist p-6">
+            <div className="flex items-center gap-2 text-laterite">
               <Sprout className="h-4.5 w-4.5" />
-              <h2 className="text-[1.1rem] font-semibold text-[#1D1814]">
+              <h2 className="text-[1.1rem] font-semibold text-ink">
                 Pending planting queue
               </h2>
             </div>
 
             {pendingTrees.length === 0 ? (
-              <p className="mt-5 text-[0.92rem] text-[#5C5349]">
+              <p className="mt-5 text-[0.92rem] text-ink-soft">
                 No trees awaiting field verification.
               </p>
             ) : (
-              <ul className="mt-5 divide-y divide-[#1D1814]/10 border-t border-[#1D1814]/10">
+              <ul className="mt-5 divide-y divide-ink/10 border-t border-ink/10">
                 {pendingTrees.map((t) => (
                   <li
                     key={t.tree_id}
                     className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div>
-                      <p className="font-mono text-[0.78rem] font-medium text-[#C46346]">
+                      <p className="font-mono text-[0.78rem] font-medium text-laterite">
                         {t.tree_id}
                       </p>
-                      <p className="text-[0.98rem] font-semibold text-[#1D1814]">
+                      <p className="text-[0.98rem] font-semibold text-ink">
                         {t.dedication_name}
                       </p>
-                      <p className="text-[0.82rem] text-[#5C5349]">
+                      <p className="text-[0.82rem] text-ink-soft">
                         {t.species} · Allocated {formatShortDate(t.allocated_at)}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleOpenFulfillment(t)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#1E3F2B] px-4 py-2 text-[0.84rem] font-medium text-[#1E3F2B] hover:bg-[#1E3F2B] hover:text-[#F5F0E6] transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 btn-leaf border border-neem px-4 py-2 text-[0.84rem] font-medium text-neem hover:bg-neem hover:text-mist transition-colors"
                     >
                       <MapPin className="h-3.5 w-3.5" />
                       <span>Upload GPS &amp; mark planted</span>
@@ -278,54 +278,54 @@ export function AdminPortalPage() {
             {selectedTree && (
               <form
                 onSubmit={handleConfirmPlant}
-                className="mt-6 rounded-xl border border-[#1E3F2B]/30 bg-[#ECE4D5]/65 p-5 space-y-4"
+                className="mt-6 rounded-xl border border-neem/30 bg-dew/65 p-5 space-y-4"
               >
-                <p className="font-mono text-[0.74rem] uppercase tracking-[0.12em] text-[#1E3F2B]">
+                <p className="eyebrow text-neem">
                   Confirm planting · {selectedTree.dedication_name}
                 </p>
                 <div className="grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="block text-[0.78rem] font-medium text-[#1D1814]">
+                    <label className="block text-[0.78rem] font-medium text-ink">
                       Physical Tree ID
                     </label>
                     <input
                       type="text"
                       value={assignId}
                       onChange={(e) => setAssignId(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
+                      className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[0.78rem] font-medium text-[#1D1814]">
+                    <label className="block text-[0.78rem] font-medium text-ink">
                       Latitude
                     </label>
                     <input
                       type="text"
                       value={lat}
                       onChange={(e) => setLat(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
+                      className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[0.78rem] font-medium text-[#1D1814]">
+                    <label className="block text-[0.78rem] font-medium text-ink">
                       Longitude
                     </label>
                     <input
                       type="text"
                       value={lng}
                       onChange={(e) => setLng(e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
+                      className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3 py-2 font-mono text-[0.82rem]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[0.78rem] font-medium text-[#1D1814]">
+                  <label className="block text-[0.78rem] font-medium text-ink">
                     Verified field photograph (S3 asset preview)
                   </label>
                   <select
                     value={photoUrl}
                     onChange={(e) => setPhotoUrl(e.target.value)}
-                    className="mt-1 w-full rounded-lg border border-[#1D1814]/18 bg-white px-3 py-2 text-[0.86rem]"
+                    className="mt-1 w-full rounded-lg border border-ink/18 bg-white px-3 py-2 text-[0.86rem]"
                   >
                     {PHOTO_OPTIONS.map((opt) => (
                       <option key={opt.url} value={opt.url}>
@@ -337,14 +337,14 @@ export function AdminPortalPage() {
                 <div className="flex gap-3">
                   <button
                     type="submit"
-                    className="rounded-full bg-[#1E3F2B] px-5 py-2.5 text-[0.88rem] font-medium text-[#F5F0E6] hover:bg-[#173222]"
+                    className="btn-leaf bg-neem px-5 py-2.5 text-[0.88rem] font-medium text-mist hover:bg-neem-deep"
                   >
                     Mark as PLANTED
                   </button>
                   <button
                     type="button"
                     onClick={() => setSelectedTree(null)}
-                    className="rounded-full border border-[#1D1814]/20 px-4 py-2.5 text-[0.86rem] text-[#4A4138]"
+                    className="btn-leaf border border-ink/20 px-4 py-2.5 text-[0.86rem] text-ink-soft"
                   >
                     Cancel
                   </button>

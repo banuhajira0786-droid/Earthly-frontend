@@ -6,7 +6,7 @@ import { BrandMark } from './BrandMark';
 import { useEarthly } from '../context/EarthlyContext';
 
 interface NavbarProps {
-  /** True on the landing page where header sits transparently inside the monumental hero until scrolled */
+  /** True on the landing page, where the bar is clear over the growth scene until it is scrolled past */
   heroOverlay?: boolean;
 }
 
@@ -24,9 +24,9 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
     }
 
     const handleScroll = () => {
-      // Only reveal the solid navbar once the user begins scrolling past the hero
-      const threshold = Math.max(260, window.innerHeight * 0.62);
-      setScrolledPastHero(window.scrollY >= threshold);
+      // Stay clear over the sky; turn solid once the growth scene has scrolled away
+      const scene = document.getElementById('growth-scene');
+      setScrolledPastHero(!scene || scene.getBoundingClientRect().bottom <= 72);
     };
 
     handleScroll();
@@ -66,85 +66,14 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
     { label: 'Registry', id: 'registry' },
   ];
 
-  // Transparent in-hero bar (only visible inside hero top)
-  const renderHeroBar = () => (
-    <header className="absolute top-0 inset-x-0 z-30">
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6 py-6 md:px-10 md:py-7">
-        <Link to="/" aria-label="Earthly home" className="shrink-0">
-          <BrandMark tone="light" />
-        </Link>
-
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
-          {navLinks.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => handleAnchor(item.id)}
-              className="text-[0.9rem] font-medium text-[#F5F0E6]/88 hover:text-[#F5F0E6] transition-colors"
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-
-        <div className="hidden md:flex items-center gap-5">
-          {user ? (
-            <Link
-              to="/dashboard"
-              className="rounded-full border border-[#F5F0E6]/55 bg-[#1A140F]/25 px-5 py-2 text-[0.88rem] font-medium text-[#F5F0E6] hover:bg-[#F5F0E6] hover:text-[#1A140F] transition-colors"
-            >
-              Open dashboard
-            </Link>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="text-[0.9rem] font-medium text-[#F5F0E6]/90 hover:text-[#F5F0E6] transition-colors"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-full border border-[#F5F0E6]/65 bg-[#1A140F]/25 px-5 py-2 text-[0.88rem] font-medium text-[#F5F0E6] hover:bg-[#F5F0E6] hover:text-[#1A140F] transition-colors"
-              >
-                Register
-              </Link>
-            </>
-          )}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#F5F0E6]/35 bg-[#1A140F]/30 text-[#F5F0E6]"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
-      </div>
-    </header>
-  );
-
-  // Sticky solid navbar — appears ONLY on scroll when heroOverlay is true, always visible otherwise
-  const showSolid = !heroOverlay || scrolledPastHero;
-
   return (
     <>
-      {heroOverlay && renderHeroBar()}
-
-      <AnimatePresence>
-        {showSolid && (
-          <motion.header
-            key="solid-nav"
-            initial={heroOverlay ? { y: -84, opacity: 0 } : false}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -84, opacity: 0 }}
-            transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-            className={`${
-              heroOverlay ? 'fixed' : 'sticky'
-            } top-0 inset-x-0 z-40 border-b border-[#1D1814]/10 bg-[#F5F0E6]/95 backdrop-blur-md`}
+      <header
+            className={`${heroOverlay ? 'fixed' : 'sticky'} top-0 inset-x-0 z-40 transition-colors duration-300 ${
+              scrolledPastHero ? 'bg-mist' : 'bg-transparent'
+            }`}
           >
-            <div className="mx-auto flex max-w-[1360px] items-center justify-between px-6 py-3.5 md:px-10">
+            <div className="mx-auto flex max-w-[1360px] items-center justify-between px-5 py-3 sm:px-8 lg:px-10">
               <Link to="/" aria-label="Earthly home" className="shrink-0">
                 <BrandMark tone="dark" />
               </Link>
@@ -156,7 +85,7 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                       key={item.id}
                       type="button"
                       onClick={() => handleAnchor(item.id)}
-                      className="text-[0.89rem] font-medium text-[#4A4138] hover:text-[#1D1814] transition-colors"
+                      className="text-[0.98rem] font-medium text-ink/80 hover:text-ink transition-colors"
                     >
                       {item.label}
                     </button>
@@ -165,16 +94,16 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                   <>
                     <Link
                       to="/"
-                      className="text-[0.89rem] font-medium text-[#4A4138] hover:text-[#1D1814] transition-colors"
+                      className="text-[0.98rem] font-medium text-ink/80 hover:text-ink transition-colors"
                     >
                       Home
                     </Link>
                     <Link
                       to="/dashboard"
-                      className={`text-[0.89rem] font-medium transition-colors ${
+                      className={`text-[0.98rem] font-medium transition-colors ${
                         location.pathname === '/dashboard'
-                          ? 'text-[#1E3F2B] font-semibold'
-                          : 'text-[#4A4138] hover:text-[#1D1814]'
+                          ? 'text-neem font-semibold'
+                          : 'text-ink/80 hover:text-ink'
                       }`}
                     >
                       Dashboard
@@ -184,11 +113,18 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
               </nav>
 
               <div className="hidden md:flex items-center gap-5">
-                {user ? (
+                {user && !scrolledPastHero ? (
+                  <Link
+                    to="/dashboard"
+                    className="btn-leaf bg-neem px-5 py-2.5 text-[0.95rem] font-semibold text-mist hover:bg-neem-deep"
+                  >
+                    Open dashboard
+                  </Link>
+                ) : user ? (
                   <>
                     <Link
                       to="/dashboard"
-                      className="text-[0.89rem] font-medium text-[#1E3F2B] hover:text-[#1D1814] transition-colors"
+                      className="text-[0.98rem] font-medium text-neem hover:text-ink transition-colors"
                     >
                       {user.full_name.split(' ')[0]} · {user.current_points} pts
                     </Link>
@@ -198,7 +134,7 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                         signOut();
                         navigate('/');
                       }}
-                      className="rounded-full border border-[#1D1814]/18 px-4 py-1.5 text-[0.84rem] font-medium text-[#1D1814] hover:border-[#1D1814]/45 transition-colors"
+                      className="btn-leaf border border-ink/18 px-5 py-2.5 text-[0.95rem] font-semibold text-ink hover:border-ink/45 transition-colors"
                     >
                       Sign out
                     </button>
@@ -207,13 +143,13 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                   <>
                     <Link
                       to="/login"
-                      className="text-[0.89rem] font-medium text-[#4A4138] hover:text-[#1D1814] transition-colors"
+                      className="text-[0.98rem] font-medium text-ink/80 hover:text-ink transition-colors"
                     >
                       Sign in
                     </Link>
                     <Link
                       to="/register"
-                      className="rounded-full bg-[#1E3F2B] px-5 py-2 text-[0.86rem] font-medium text-[#F5F0E6] hover:bg-[#173222] transition-colors"
+                      className="btn-leaf bg-neem px-5 py-2.5 text-[0.95rem] font-semibold text-mist hover:bg-neem-deep transition-colors"
                     >
                       Register
                     </Link>
@@ -225,14 +161,12 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open menu"
-                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#1D1814]/15 text-[#1D1814]"
+                className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/15 text-ink"
               >
                 <Menu className="h-5 w-5" />
               </button>
             </div>
-          </motion.header>
-        )}
-      </AnimatePresence>
+          </header>
 
       {/* Clean mobile slide-over drawer */}
       <AnimatePresence>
@@ -242,7 +176,7 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 bg-[#1A140F]/55 md:hidden"
+            className="fixed inset-0 z-50 bg-humus/55 md:hidden"
             onClick={() => setMobileOpen(false)}
           >
             <motion.aside
@@ -251,15 +185,15 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
               exit={{ x: '100%' }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="ml-auto flex h-full w-[82%] max-w-[320px] flex-col bg-[#F5F0E6] px-6 py-6"
+              className="ml-auto flex h-full w-[82%] max-w-[320px] flex-col bg-mist px-6 py-6"
             >
-              <div className="flex items-center justify-between pb-6 border-b border-[#1D1814]/10">
+              <div className="flex items-center justify-between pb-6 border-b border-ink/10">
                 <BrandMark tone="dark" />
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close menu"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#1D1814]/15 text-[#1D1814]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -271,7 +205,7 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                     key={item.id}
                     type="button"
                     onClick={() => handleAnchor(item.id)}
-                    className="text-left text-[1.12rem] font-medium text-[#1D1814]"
+                    className="text-left text-[1.12rem] font-medium text-ink"
                   >
                     {item.label}
                   </button>
@@ -279,19 +213,19 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="text-[1.12rem] font-medium text-[#1D1814]"
+                  className="text-[1.12rem] font-medium text-ink"
                 >
                   Dashboard
                 </Link>
               </div>
 
-              <div className="mt-auto pt-6 border-t border-[#1D1814]/10 flex flex-col gap-3">
+              <div className="mt-auto pt-6 border-t border-ink/10 flex flex-col gap-3">
                 {user ? (
                   <>
                     <Link
                       to="/dashboard"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-full bg-[#1E3F2B] px-5 py-3 text-center text-[0.95rem] font-medium text-[#F5F0E6]"
+                      className="btn-leaf bg-neem px-5 py-3 text-center text-[0.95rem] font-medium text-mist"
                     >
                       Open dashboard
                     </Link>
@@ -302,7 +236,7 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                         setMobileOpen(false);
                         navigate('/');
                       }}
-                      className="rounded-full border border-[#1D1814]/20 px-5 py-2.5 text-center text-[0.9rem] font-medium text-[#1D1814]"
+                      className="btn-leaf border border-ink/20 px-5 py-2.5 text-center text-[0.9rem] font-medium text-ink"
                     >
                       Sign out
                     </button>
@@ -312,14 +246,14 @@ export function Navbar({ heroOverlay = false }: NavbarProps) {
                     <Link
                       to="/register"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-full bg-[#1E3F2B] px-5 py-3 text-center text-[0.95rem] font-medium text-[#F5F0E6]"
+                      className="btn-leaf bg-neem px-5 py-3 text-center text-[0.95rem] font-medium text-mist"
                     >
                       Register
                     </Link>
                     <Link
                       to="/login"
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-full border border-[#1D1814]/20 px-5 py-2.5 text-center text-[0.92rem] font-medium text-[#1D1814]"
+                      className="btn-leaf border border-ink/20 px-5 py-2.5 text-center text-[0.92rem] font-medium text-ink"
                     >
                       Sign in
                     </Link>

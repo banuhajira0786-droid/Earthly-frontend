@@ -449,7 +449,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
       let unlockedResult: EarthlyTree[] = [];
       let currentResult = activeUser.current_points;
 
-      setState((prev) => {
+      const computeNext = (prev: PersistedState): PersistedState => {
         const currentUser = prev.user ?? activeUser;
         const nowIso = new Date().toISOString();
         const updatedCodes = prev.qrCodes.map((c) =>
@@ -475,7 +475,8 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
         unlockedResult = applied.unlocked;
         currentResult = applied.newCurrent;
         return applied.nextState;
-      });
+      };
+      setState(computeNext(state));
 
       if (unlockedResult.length > 0) {
         setNewlyUnlockedTree(unlockedResult[0]);
@@ -493,7 +494,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
         newCurrentPoints: currentResult,
       };
     },
-    [state.qrCodes, applyPointAward]
+    [state, applyPointAward]
   );
 
   const redeemQrToken = useCallback(
@@ -548,7 +549,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
 
       let redeemedResult: RedeemResult | undefined;
 
-      setState((prev) => {
+      const computeNext = (prev: PersistedState): PersistedState => {
         const baseState: PersistedState = {
           ...prev,
           user: signedInUser,
@@ -619,7 +620,8 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
           }
         }
         return baseState;
-      });
+      };
+      setState(computeNext(state));
 
       if (pendingQrToken) {
         setPendingQrToken(null);
@@ -631,7 +633,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
         redeemedResult,
       };
     },
-    [state.demoOtpCode, state.usersByPhone, pendingQrToken, setPendingQrToken, applyPointAward]
+    [state, pendingQrToken, setPendingQrToken, applyPointAward]
   );
 
   const signInDemoAccount = useCallback(() => {
@@ -663,7 +665,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
       let unlockedResult: EarthlyTree[] = [];
       let currentResult = active.current_points;
 
-      setState((prev) => {
+      const computeNext = (prev: PersistedState): PersistedState => {
         const curr = prev.user ?? active;
         const applied = applyPointAward(
           prev,
@@ -684,7 +686,8 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
         unlockedResult = applied.unlocked;
         currentResult = applied.newCurrent;
         return applied.nextState;
-      });
+      };
+      setState(computeNext(state));
 
       if (unlockedResult.length > 0) {
         setNewlyUnlockedTree(unlockedResult[0]);
@@ -702,7 +705,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
         newCurrentPoints: currentResult,
       };
     },
-    [state.user, applyPointAward]
+    [state, applyPointAward]
   );
 
   const simulateFullTreeUnlock = useCallback((): RedeemResult => {
@@ -715,7 +718,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
     let unlockedResult: EarthlyTree[] = [];
     let currentResult = 0;
 
-    setState((prev) => {
+    const computeNext = (prev: PersistedState): PersistedState => {
       const curr = prev.user ?? active;
       const applied = applyPointAward(
         prev,
@@ -727,7 +730,8 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
       unlockedResult = applied.unlocked;
       currentResult = applied.newCurrent;
       return applied.nextState;
-    });
+    };
+    setState(computeNext(state));
 
     if (unlockedResult.length > 0) {
       setNewlyUnlockedTree(unlockedResult[0]);
@@ -741,7 +745,7 @@ export function EarthlyProvider({ children }: { children: ReactNode }) {
       unlockedTrees: unlockedResult,
       newCurrentPoints: currentResult,
     };
-  }, [state.user, applyPointAward]);
+  }, [state, applyPointAward]);
 
   const resetCurrentCyclePreview = useCallback(() => {
     setState((prev) => {

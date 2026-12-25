@@ -161,15 +161,15 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F0E6] lg:grid lg:grid-cols-[0.95fr_1.05fr]">
+    <div className="min-h-screen bg-mist lg:grid lg:grid-cols-[0.95fr_1.05fr]">
       {/* Left documentary editorial panel */}
-      <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#1A140F] p-10 text-[#F5F0E6]">
+      <aside className="on-dark sticky top-0 hidden h-screen lg:flex flex-col justify-between overflow-hidden bg-humus p-10 text-mist">
         <img
           src={mode === 'register' ? '/media/hero-soil-seed.jpg' : '/media/hero-sapling-plant.jpg'}
           alt="Hands planting native tree in Tamil Nadu soil"
           className="absolute inset-0 h-full w-full object-cover opacity-80 transition-opacity duration-500"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#16110C]/68 via-[#1A140F]/35 to-[#16110C]/86" />
+        <div className="absolute inset-0 bg-gradient-to-b from-humus/68 via-humus/35 to-humus/86" />
 
         <div className="relative z-10">
           <Link to="/">
@@ -178,18 +178,18 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
         </div>
 
         <div className="relative z-10 max-w-[440px]">
-          <p className="font-mono text-[0.72rem] uppercase tracking-[0.2em] text-[#F3DFB9]">
+          <p className="eyebrow text-shoot">
             Earthly Farmlands · Tamil Nadu
           </p>
           <h2 className="mt-3 text-[2.25rem] font-semibold leading-[1.15] tracking-[-0.025em]">
             One number, zero passwords, every tree accounted for.
           </h2>
-          <p className="mt-4 text-[0.94rem] leading-[1.66] text-[#F5F0E6]/78">
+          <p className="mt-4 text-[0.94rem] leading-[1.66] text-mist/78">
             We use WhatsApp only for 4-digit sign-in codes, 1,000-point milestone updates, and the
             photograph and GPS coordinates when your sapling goes into the ground.
           </p>
-          <div className="mt-7 flex items-center gap-2 text-[0.8rem] font-mono text-[#F5F0E6]/68">
-            <ShieldCheck className="h-4 w-4 text-[#8AC076]" />
+          <div className="mt-7 flex items-center gap-2 text-[0.8rem] font-mono text-mist/68">
+            <ShieldCheck className="h-4 w-4 text-shoot" />
             <span>DPDP Act aligned · Terms {TERMS_VERSION}</span>
           </div>
         </div>
@@ -200,7 +200,7 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
         <div className="flex items-center justify-between">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-[0.88rem] font-medium text-[#5C5349] hover:text-[#1D1814] transition-colors"
+            className="inline-flex items-center gap-2 text-[0.88rem] font-medium text-ink-soft hover:text-ink transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to Earthly</span>
@@ -212,7 +212,7 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
           </div>
           <Link
             to={mode === 'register' ? '/login' : '/register'}
-            className="hidden sm:inline text-[0.88rem] font-medium text-[#1E3F2B] hover:underline"
+            className="hidden sm:inline text-[0.88rem] font-medium text-neem hover:underline"
           >
             {mode === 'register' ? 'Already registered? Sign in' : 'New here? Create account'}
           </Link>
@@ -220,13 +220,13 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
 
         <div className="mx-auto my-auto w-full max-w-[460px] py-10">
           {pendingQrToken && (
-            <div className="mb-6 flex items-start gap-3 rounded-xl border border-[#2F6842]/28 bg-[#DCE4D8]/65 px-4 py-3.5 text-[0.86rem] text-[#1E3F2B]">
+            <div className="mb-6 flex items-start gap-3 rounded-xl border border-leaf/28 bg-shootwash/65 px-4 py-3.5 text-[0.86rem] text-neem">
               <QrCode className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
                 <p className="font-medium">
                   {fromQr ? 'Pack QR detected and saved' : 'Pending pack code ready'}
                 </p>
-                <p className="mt-0.5 text-[0.82rem] text-[#2F4B37]">
+                <p className="mt-0.5 text-[0.82rem] text-neem">
                   Token <span className="font-mono font-medium">{pendingQrToken}</span> will be
                   redeemed automatically after WhatsApp verification.
                 </p>
@@ -235,18 +235,18 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
           )}
 
           {user && (
-            <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-[#1D1814]/12 bg-[#ECE4D5]/75 px-4 py-3 text-[0.86rem]">
-              <span className="text-[#4A4138]">
-                Signed in as <strong className="text-[#1D1814]">{user.full_name}</strong>
+            <div className="mb-6 flex items-center justify-between gap-3 rounded-xl border border-ink/12 bg-dew/75 px-4 py-3 text-[0.86rem]">
+              <span className="text-ink-soft">
+                Signed in as <strong className="text-ink">{user.full_name}</strong>
               </span>
-              <Link to="/dashboard" className="font-medium text-[#1E3F2B] hover:underline">
+              <Link to="/dashboard" className="font-medium text-neem hover:underline">
                 Go to dashboard
               </Link>
             </div>
           )}
 
           {/* Clean underline mode switcher */}
-          <div className="flex gap-6 border-b border-[#1D1814]/12">
+          <div className="flex gap-6 border-b border-ink/12">
             <button
               type="button"
               onClick={() => {
@@ -255,14 +255,14 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                 setError(null);
               }}
               className={`pb-3 text-[0.94rem] font-medium transition-colors relative ${
-                mode === 'register' ? 'text-[#1D1814]' : 'text-[#7A7065] hover:text-[#1D1814]'
+                mode === 'register' ? 'text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               Create account
               {mode === 'register' && (
                 <motion.span
                   layoutId="auth-tab"
-                  className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#1E3F2B]"
+                  className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-neem"
                 />
               )}
             </button>
@@ -274,28 +274,28 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                 setError(null);
               }}
               className={`pb-3 text-[0.94rem] font-medium transition-colors relative ${
-                mode === 'login' ? 'text-[#1D1814]' : 'text-[#7A7065] hover:text-[#1D1814]'
+                mode === 'login' ? 'text-ink' : 'text-ink-soft hover:text-ink'
               }`}
             >
               Sign in
               {mode === 'login' && (
                 <motion.span
                   layoutId="auth-tab"
-                  className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#1E3F2B]"
+                  className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-neem"
                 />
               )}
             </button>
           </div>
 
           <div className="mt-8">
-            <h1 className="text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.025em] text-[#1D1814]">
+            <h1 className="text-[1.95rem] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">
               {step === 'otp'
                 ? 'Enter the 4-digit code.'
                 : mode === 'register'
                   ? 'Start your Earthly ledger.'
                   : 'Welcome back.'}
             </h1>
-            <p className="mt-2.5 text-[0.93rem] leading-[1.6] text-[#5C5349]">
+            <p className="mt-2.5 text-[0.93rem] leading-[1.6] text-ink-soft">
               {step === 'otp'
                 ? `We sent a 4-digit verification code on WhatsApp to +91 ${phoneDigits}.`
                 : mode === 'register'
@@ -307,14 +307,14 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
           {error && (
             <div
               role="alert"
-              className="mt-5 rounded-lg border border-[#C46346]/40 bg-[#C46346]/10 px-4 py-3 text-[0.86rem] text-[#7D321C]"
+              className="mt-5 rounded-lg border border-laterite/40 bg-laterite/10 px-4 py-3 text-[0.86rem] text-laterite-deep"
             >
               {error}
             </div>
           )}
 
           {info && step === 'otp' && (
-            <div className="mt-5 flex items-center gap-2.5 rounded-lg border border-[#2F6842]/24 bg-[#DCE4D8]/55 px-4 py-3 text-[0.85rem] text-[#1E3F2B]">
+            <div className="mt-5 flex items-center gap-2.5 rounded-lg border border-leaf/24 bg-shootwash/55 px-4 py-3 text-[0.85rem] text-neem">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>{info}</span>
             </div>
@@ -324,7 +324,7 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
             <form onSubmit={handleRequestOtp} className="mt-7 space-y-5" noValidate>
               {mode === 'register' && (
                 <div>
-                  <label htmlFor="full-name" className="block text-[0.84rem] font-medium text-[#1D1814]">
+                  <label htmlFor="full-name" className="block text-[0.84rem] font-medium text-ink">
                     Full name
                   </label>
                   <input
@@ -334,17 +334,17 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Arjun Patel"
-                    className="mt-1.5 w-full rounded-lg border border-[#1D1814]/18 bg-white/85 px-4 py-3 text-[0.95rem] text-[#1D1814] placeholder:text-[#968A7E] focus:border-[#1E3F2B]"
+                    className="mt-1.5 w-full rounded-lg border border-ink/18 bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-faint focus:border-neem"
                   />
                 </div>
               )}
 
               <div>
-                <label htmlFor="whatsapp-phone" className="block text-[0.84rem] font-medium text-[#1D1814]">
+                <label htmlFor="whatsapp-phone" className="block text-[0.84rem] font-medium text-ink">
                   Mobile number
                 </label>
-                <div className="mt-1.5 flex overflow-hidden rounded-lg border border-[#1D1814]/18 bg-white/85 focus-within:border-[#1E3F2B] focus-within:ring-1 focus-within:ring-[#1E3F2B]/30">
-                  <span className="inline-flex items-center border-r border-[#1D1814]/12 bg-[#ECE4D5]/60 px-3.5 font-mono text-[0.9rem] text-[#4A4138]">
+                <div className="mt-1.5 flex overflow-hidden rounded-lg border border-ink/18 bg-white focus-within:border-neem focus-within:ring-1 focus-within:ring-neem/30">
+                  <span className="inline-flex items-center border-r border-ink/12 bg-dew/60 px-3.5 font-mono text-[0.9rem] text-ink-soft">
                     +91
                   </span>
                   <input
@@ -356,18 +356,18 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                     value={phoneDigits}
                     onChange={(e) => setPhoneDigits(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="9876543210"
-                    className="w-full bg-transparent px-4 py-3 font-mono text-[0.95rem] tracking-[0.04em] text-[#1D1814] placeholder:text-[#968A7E] focus:outline-none"
+                    className="w-full bg-transparent px-4 py-3 font-mono text-[0.95rem] tracking-[0.04em] text-ink placeholder:text-ink-faint focus:outline-none"
                   />
                 </div>
-                <p className="mt-1.5 text-[0.8rem] text-[#5C5349]">
+                <p className="mt-1.5 text-[0.8rem] text-ink-soft">
                   Please enter a WhatsApp-active mobile number
                 </p>
               </div>
 
               {mode === 'register' && (
                 <div>
-                  <label htmlFor="instagram-handle" className="block text-[0.84rem] font-medium text-[#1D1814]">
-                    Instagram handle <span className="font-normal text-[#7A7065]">(optional)</span>
+                  <label htmlFor="instagram-handle" className="block text-[0.84rem] font-medium text-ink">
+                    Instagram handle <span className="font-normal text-ink-soft">(optional)</span>
                   </label>
                   <input
                     id="instagram-handle"
@@ -375,20 +375,20 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                     value={instagramId}
                     onChange={(e) => setInstagramId(e.target.value)}
                     placeholder="@arjun_greens"
-                    className="mt-1.5 w-full rounded-lg border border-[#1D1814]/18 bg-white/85 px-4 py-3 text-[0.95rem] text-[#1D1814] placeholder:text-[#968A7E] focus:border-[#1E3F2B]"
+                    className="mt-1.5 w-full rounded-lg border border-ink/18 bg-white px-4 py-3 text-[0.95rem] text-ink placeholder:text-ink-faint focus:border-neem"
                   />
                 </div>
               )}
 
               {mode === 'register' && (
-                <label className="flex items-start gap-3 rounded-xl border border-[#1D1814]/12 bg-[#ECE4D5]/45 p-4 cursor-pointer">
+                <label className="flex items-start gap-3 rounded-xl border border-ink/12 bg-dew/45 p-4 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={consent}
                     onChange={(e) => setConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-[#1E3F2B]"
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded accent-neem"
                   />
-                  <span className="text-[0.82rem] leading-[1.55] text-[#4A4138]">
+                  <span className="text-[0.82rem] leading-[1.55] text-ink-soft">
                     I agree to the Earthly Terms &amp; Conditions ({TERMS_VERSION}) and explicitly
                     opt in to receive transactional WhatsApp messages for OTP sign-in, 1,000-point
                     milestones, and tree planting updates.
@@ -398,7 +398,7 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
 
               <button
                 type="submit"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3F2B] px-6 py-3.5 text-[0.95rem] font-medium text-[#F5F0E6] transition-colors hover:bg-[#173222]"
+                className="group inline-flex w-full items-center justify-center gap-2 btn-leaf bg-neem px-6 py-3.5 text-[0.95rem] font-medium text-mist transition-colors hover:bg-neem-deep"
               >
                 <span>Send 4-digit WhatsApp OTP</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -422,18 +422,18 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                       onChange={(e) => handleOtpChange(idx, e.target.value)}
                       onKeyDown={(e) => handleOtpKeyDown(idx, e.key)}
                       onPaste={handleOtpPaste}
-                      className="h-16 w-full rounded-xl border border-[#1D1814]/22 bg-white/90 text-center font-mono text-[1.55rem] font-medium text-[#1D1814] focus:border-[#1E3F2B]"
+                      className="h-16 w-full rounded-xl border border-ink/22 bg-white text-center font-mono text-[1.55rem] font-medium text-ink focus:border-neem"
                     />
                   ))}
                 </div>
 
                 {otpPreview && (
-                  <p className="mt-3.5 rounded-lg border border-dashed border-[#8C5A3C]/40 bg-[#ECE4D5]/65 px-3.5 py-2.5 text-[0.8rem] text-[#4A3728]">
+                  <p className="mt-3.5 rounded-lg border border-dashed border-bark/40 bg-dew/65 px-3.5 py-2.5 text-[0.8rem] text-bark">
                     Frontend preview mode — use code{' '}
                     <button
                       type="button"
                       onClick={() => setOtpDigits(otpPreview.split(''))}
-                      className="font-mono font-semibold text-[#1E3F2B] underline underline-offset-2"
+                      className="font-mono font-semibold text-neem underline underline-offset-2"
                     >
                       {otpPreview}
                     </button>{' '}
@@ -444,20 +444,20 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
 
               <button
                 type="submit"
-                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1E3F2B] px-6 py-3.5 text-[0.95rem] font-medium text-[#F5F0E6] transition-colors hover:bg-[#173222]"
+                className="group inline-flex w-full items-center justify-center gap-2 btn-leaf bg-neem px-6 py-3.5 text-[0.95rem] font-medium text-mist transition-colors hover:bg-neem-deep"
               >
                 <span>Verify &amp; open dashboard</span>
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
 
-              <div className="flex items-center justify-between text-[0.84rem] text-[#5C5349]">
+              <div className="flex items-center justify-between text-[0.84rem] text-ink-soft">
                 <button
                   type="button"
                   onClick={() => {
                     setStep('details');
                     setError(null);
                   }}
-                  className="hover:text-[#1D1814] underline underline-offset-2"
+                  className="hover:text-ink underline underline-offset-2"
                 >
                   Change number
                 </button>
@@ -465,7 +465,7 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
                   type="button"
                   onClick={handleResend}
                   disabled={resendTimer > 0}
-                  className="disabled:opacity-50 text-[#1E3F2B] font-medium hover:underline"
+                  className="disabled:opacity-50 text-neem font-medium hover:underline"
                 >
                   {resendTimer > 0 ? `Resend in ${resendTimer}s` : 'Resend OTP'}
                 </button>
@@ -474,12 +474,12 @@ export function AuthPage({ mode: initialMode }: AuthPageProps) {
           )}
 
           {/* Subtle frontend preview shortcut */}
-          <div className="mt-9 border-t border-[#1D1814]/12 pt-6 text-center">
-            <p className="text-[0.82rem] text-[#6B6155]">Want to inspect the customer dashboard directly?</p>
+          <div className="mt-9 border-t border-ink/12 pt-6 text-center">
+            <p className="text-[0.82rem] text-ink-soft">Want to inspect the customer dashboard directly?</p>
             <button
               type="button"
               onClick={handleDemoLogin}
-              className="mt-2 text-[0.88rem] font-medium text-[#C46346] hover:text-[#A94F35] underline underline-offset-4"
+              className="mt-2 text-[0.88rem] font-medium text-laterite hover:text-laterite-deep underline underline-offset-4"
             >
               Open preview account (Arjun Patel · 450 pts)
             </button>

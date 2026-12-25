@@ -36,12 +36,12 @@ export function QrEntryPage() {
   }, [token, user, navigate, setPendingQrToken, redeemQrToken]);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F5F0E6] px-6 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-mist px-6 text-center">
       <BrandMark tone="dark" showDomain />
-      <p className="mt-6 text-[1.02rem] font-medium text-[#1D1814]">
+      <p className="mt-6 text-[1.02rem] font-medium text-ink">
         Reading your Earthly pack code...
       </p>
-      <p className="mt-1.5 font-mono text-[0.8rem] text-[#5C5349]">{token}</p>
+      <p className="mt-1.5 font-mono text-[0.8rem] text-ink-soft">{token}</p>
     </div>
   );
 }

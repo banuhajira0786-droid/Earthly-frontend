@@ -13,7 +13,7 @@ Frontend-first MVP build of the **Earthly Green Points & QR Tree Tracker** descr
 
 ## Routes
 
-- `/` — Full-viewport hero reel (4 cycling planting chapters, transparent overlay header that transitions to a sticky paper navbar on scroll), 5-stage live botanical preview, how it works, Earthly Farmlands story, sample tree registry, and DPDP privacy summary.
+- `/` — Scroll-driven opening scene (`GrowthScene.tsx`): the headline stands over bare soil, the planting reel drops into the ground as a seed, and scrolling grows it from 0 to 1,000 points through all five stages. Then About, how it works along a drawn root, Earthly Farmlands, sample tree registry, and DPDP privacy summary.
 - `/register` — WhatsApp-active mobile number onboarding, Full Name, optional Instagram handle, explicit unbundled DPDP consent checkbox (`v1.0_2027`), and 4-digit WhatsApp OTP verification.
 - `/login` — WhatsApp-active mobile sign-in with 4-digit OTP.
 - `/q/:token` — Single-use QR entry point that extracts and preserves `qr_token` in `sessionStorage`, redirects unauthenticated users through onboarding, and redeems atomically on verification.
@@ -22,7 +22,7 @@ Frontend-first MVP build of the **Earthly Green Points & QR Tree Tracker** descr
 
 ## Dropping in MP4 Video Clips for the Hero Reel
 
-The hero currently cycles 4 high-resolution documentary scenes with smooth Ken Burns camera motion and drifting sunlit motes for instant First Contentful Paint (`< 2s`). To swap any chapter to a real `.mp4` clip:
+The hero cycles 4 planting photographs inside a leaf-shaped frame. To swap any chapter to a real `.mp4` clip:
 
 1. Place your compressed looping clips in `public/media/` (for example `hero-soil.mp4`, `hero-sprout.mp4`, `hero-sapling.mp4`, `hero-canopy.mp4`).
 2. Add `videoSrc: '/media/hero-soil.mp4'` to the matching entry in `HERO_CHAPTERS` inside `src/lib/earthlyData.ts`. The existing photographs automatically remain as instant `poster` frames.
