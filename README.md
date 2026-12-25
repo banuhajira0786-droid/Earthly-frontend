@@ -17,7 +17,7 @@ Frontend-first MVP build of the **Earthly Green Points & QR Tree Tracker** descr
 - `/register` — WhatsApp-active mobile number onboarding, Full Name, optional Instagram handle, explicit unbundled DPDP consent checkbox (`v1.0_2027`), and 4-digit WhatsApp OTP verification.
 - `/login` — WhatsApp-active mobile sign-in with 4-digit OTP.
 - `/q/:token` — Single-use QR entry point that extracts and preserves `qr_token` in `sessionStorage`, redirects unauthenticated users through onboarding, and redeems atomically on verification.
-- `/dashboard` — Customer Growth Dashboard featuring the procedural soil-to-tree Canvas animation, rollover math engine (`lifetime_points mod 1000`), fallback code redemption with 409 double-claim guard, interactive stage simulation controls, Tree Dedication capture modal, and **My Trees** field records.
+- `/dashboard` — Customer Growth Dashboard featuring the procedural soil-to-tree Canvas animation, rollover math engine (`lifetime_points mod 1000`), fallback code redemption with 409 double-claim guard, interactive stage simulation controls, a full-screen replay of the whole growth when a tree is earned (`TreeUnlockCinematic.tsx`), Tree Dedication capture modal, and **My Trees** field records.
 - `/admin` — Internal operations preview for generating unambiguous QR token CSV batches (excluding `0, O, I, 1`) and confirming field plantings with GPS coordinates and photography.
 
 ## Dropping in MP4 Video Clips for the Hero Reel

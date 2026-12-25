@@ -8,6 +8,12 @@ interface SoilToTreeCanvasProps {
   pulseKey?: number;
   /** Live points source (e.g. scroll position). Overrides `points` without re-rendering React. */
   pointsMotion?: MotionValue<number>;
+  /** Live camera zoom on the tree, 1 = normal */
+  zoomMotion?: MotionValue<number>;
+  /** Freeze the picture, e.g. while something full-screen covers it */
+  paused?: boolean;
+  /** Fuller leaf shower once the tree is mature */
+  celebrate?: boolean;
   /** Points to start from on mount, so the tree visibly grows up to `points` */
   initialPoints?: number;
   /** How quickly the tree catches up with its target. Lower is slower and more ceremonial. */
@@ -341,6 +347,9 @@ export function SoilToTreeCanvas({
   points,
   pulseKey = 0,
   pointsMotion,
+  zoomMotion,
+  paused = false,
+  celebrate = false,
   initialPoints,
   growSpeed = 2.6,
   originX: originXFrac = 0.5,
@@ -352,8 +361,8 @@ export function SoilToTreeCanvas({
   const targetProgressRef = useRef(clamp01(points / 1000));
   const currentProgressRef = useRef(clamp01((initialPoints ?? points) / 1000));
   const dropsRef = useRef<PointDrop[]>([]);
-  const layoutRef = useRef({ originXFrac, groundLine, scale, growSpeed });
-  layoutRef.current = { originXFrac, groundLine, scale, growSpeed };
+  const layoutRef = useRef({ originXFrac, groundLine, scale, growSpeed, paused, celebrate });
+  layoutRef.current = { originXFrac, groundLine, scale, growSpeed, paused, celebrate };
   const pulseRef = useRef(0);
   const modelRef = useRef<ReturnType<typeof buildBotanicalModel> | null>(null);
   const fallingLeavesRef = useRef<FallingLeaf[]>([]);
@@ -417,6 +426,11 @@ export function SoilToTreeCanvas({
 
     function drawFrame(now: number) {
       if (!canvas || !ctx || !modelRef.current) return;
+      if (layoutRef.current.paused) {
+        lastTime = now;
+        rafId = requestAnimationFrame(drawFrame);
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
       lastTime = now;
 
@@ -440,7 +454,7 @@ export function SoilToTreeCanvas({
 
       const groundY = H * layout.groundLine;
       const originX = W * layout.originXFrac;
-      const treeScale = treeScaleFor(W, H, layout.scale);
+      const treeScale = treeScaleFor(W, H, layout.scale) * (zoomMotion?.get() ?? 1);
 
       // 2. Subtle wind value for organic sway
       const wind = reducedMotionRef.current
@@ -1091,8 +1105,8 @@ export function SoilToTreeCanvas({
 
       // 6. Celebration drifting botanical leaves & golden pollen when mature tree reached (g >= 0.96)
       if (!reducedMotionRef.current && (g >= 0.96 || pulse > 0.45)) {
-        const targetCount = g >= 0.96 ? 18 : 8;
-        if (fallingLeavesRef.current.length < targetCount && Math.random() < 0.24) {
+        const targetCount = g >= 0.96 ? (layout.celebrate ? 70 : 18) : 8;
+        if (fallingLeavesRef.current.length < targetCount && Math.random() < (layout.celebrate ? 0.8 : 0.24)) {
           fallingLeavesRef.current.push({
             x: originX + (Math.random() - 0.5) * treeScale * 0.72,
             y: groundY - treeScale * (0.48 + Math.random() * 0.36),
@@ -1154,7 +1168,7 @@ export function SoilToTreeCanvas({
       cancelAnimationFrame(rafId);
       ro.disconnect();
     };
-  }, [pointsMotion]);
+  }, [pointsMotion, zoomMotion]);
 
   return (
     <canvas

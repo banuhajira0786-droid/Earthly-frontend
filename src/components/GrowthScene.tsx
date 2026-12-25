@@ -81,11 +81,11 @@ export function GrowthScene() {
     ? 1.15
     : Math.min(
         1.5,
-        Math.max(0.85, (size.h * groundLine - 378) / (1.15 * treeScaleFor(size.w, size.h)))
+        Math.max(0.85, (size.h * groundLine - 392) / (1.15 * treeScaleFor(size.w, size.h)))
       );
   const leafSize = wide
     ? Math.min(size.w * 0.34, size.h * 0.56)
-    : Math.min(size.w * 0.42, size.h * 0.21);
+    : Math.min(size.w * 0.42, size.h * 0.18);
   const leafCentre = wide ? size.h * 0.45 : size.h * groundLine - leafSize * 0.52;
   const seedY = size.h * groundLine + treeScaleFor(size.w, size.h, scale) * SEED_DEPTH;
 
@@ -194,7 +194,7 @@ export function GrowthScene() {
         {/* Opening copy, standing in the sky */}
         <motion.div
           style={{ opacity: heroOpacity, y: heroY, visibility: heroVisibility }}
-          className="absolute inset-x-0 top-0 mx-auto flex max-w-[1360px] flex-col justify-center px-5 pt-[88px] sm:px-8 lg:bottom-[21%] lg:px-10 lg:pt-[72px]"
+          className="absolute inset-x-0 top-0 mx-auto flex max-w-[1360px] flex-col justify-center px-5 pt-[100px] sm:px-8 lg:bottom-[21%] lg:px-10 lg:pt-[72px]"
         >
           <p className="eyebrow text-neem">Earthly Farmlands · Tamil Nadu</p>
           <h1 className="mt-3 text-[clamp(2.5rem,min(6vw,10.4svh),6.4rem)] leading-[0.94] text-ink lg:mt-4">
@@ -228,7 +228,7 @@ export function GrowthScene() {
         {/* Growth copy: fades in as the seed lands */}
         <motion.div
           style={{ opacity: growthOpacity, y: growthY, visibility: growthVisibility }}
-          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1360px] px-5 pt-[84px] sm:px-8 lg:px-10 lg:pt-[max(84px,12svh)]"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1360px] px-5 pt-[98px] sm:px-8 lg:px-10 lg:pt-[max(84px,12svh)]"
         >
           <div className="lg:max-w-[41%]">
             <p className="eyebrow text-neem">Five living stages</p>

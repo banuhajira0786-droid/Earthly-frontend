@@ -370,7 +370,6 @@ function ClosingSection() {
           </div>
         </div>
       </div>
-      <Horizon className="text-humus" />
     </section>
   );
 }

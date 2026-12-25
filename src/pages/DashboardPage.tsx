@@ -16,6 +16,7 @@ import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Horizon } from '../components/Horizon';
 import { SoilToTreeCanvas } from '../components/SoilToTreeCanvas';
+import { TreeUnlockCinematic } from '../components/TreeUnlockCinematic';
 import { TreeDedicationModal } from '../components/TreeDedicationModal';
 import { TreeDetailDrawer } from '../components/TreeDetailDrawer';
 import { EditProfileModal } from '../components/EditProfileModal';
@@ -32,9 +33,6 @@ interface LocationFlash {
   flash?: string;
   flashTone?: 'ok' | 'warn';
 }
-
-/** Time for the tree to finish growing before the dedication form opens over it */
-const UNLOCK_REVEAL_MS = 4800;
 
 /** Even spacing for the five milestones on the growth rail */
 const RAIL_POINTS = [0, 200, 400, 750, 1000];
@@ -101,6 +99,8 @@ export function DashboardPage() {
   );
   const [pulseKey, setPulseKey] = useState(0);
   const [showCelebrationCanvas, setShowCelebrationCanvas] = useState(false);
+  const [cinematicOpen, setCinematicOpen] = useState(false);
+  const [award, setAward] = useState<{ id: number; points: number } | null>(null);
   const [treeToDedicate, setTreeToDedicate] = useState<EarthlyTree | null>(null);
   const reducedMotion = useReducedMotion();
   const [selectedTree, setSelectedTree] = useState<EarthlyTree | null>(null);
@@ -112,16 +112,19 @@ export function DashboardPage() {
       setTreeToDedicate(null);
       return;
     }
-    // Points are full: let the tree grow all the way first, then ask for the dedication
+    // Points are full: play the tree's whole life full-screen, then ask for the dedication
     setShowCelebrationCanvas(true);
-    setPulseKey((k) => k + 1);
-    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
-    const id = window.setTimeout(
-      () => setTreeToDedicate(newlyUnlockedTree),
-      reducedMotion ? 600 : UNLOCK_REVEAL_MS
-    );
+    if (!reducedMotion) {
+      setCinematicOpen(true);
+      return;
+    }
+    const id = window.setTimeout(() => setTreeToDedicate(newlyUnlockedTree), 600);
     return () => window.clearTimeout(id);
   }, [newlyUnlockedTree, reducedMotion]);
+
+  const showAward = (points?: number) => {
+    if (points) setAward({ id: Date.now(), points });
+  };
 
   // Banner clears itself once it has been read
   useEffect(() => {
@@ -187,6 +190,7 @@ export function DashboardPage() {
     const res = redeemQrToken(codeInput);
     setStatusMessage({ text: res.message, tone: res.ok ? 'ok' : 'warn' });
     if (res.ok) {
+      showAward(res.pointsAdded);
       setCodeInput('');
       setPulseKey((k) => k + 1);
       if (!res.unlockedTrees?.length && !newlyUnlockedTree) setShowCelebrationCanvas(false);
@@ -195,6 +199,7 @@ export function DashboardPage() {
 
   const handlePackSimulate = (type: 'LDPE' | 'COMPOSTABLE') => {
     const res = simulatePackPoints(type);
+    showAward(res.pointsAdded);
     setStatusMessage({ text: res.message, tone: res.ok ? 'ok' : 'warn' });
     setPulseKey((k) => k + 1);
     if (res.unlockedTrees && res.unlockedTrees.length > 0) {
@@ -223,6 +228,7 @@ export function DashboardPage() {
   };
 
   const handleModalClose = () => {
+    setCinematicOpen(false);
     clearNewlyUnlockedTree();
     setShowCelebrationCanvas(false);
   };
@@ -252,7 +258,7 @@ export function DashboardPage() {
             exit={{ opacity: 0, y: -16, x: '-50%' }}
             transition={{ duration: 0.3 }}
             role="status"
-            className={`fixed left-1/2 top-[76px] z-40 flex w-[calc(100%-2.5rem)] max-w-[600px] items-center justify-between gap-4 rounded-[4px_20px_4px_20px] px-5 py-3.5 text-[0.97rem] font-medium shadow-[0_12px_36px_rgba(18,36,26,0.22)] ${
+            className={`fixed bottom-5 left-1/2 z-40 flex w-[calc(100%-2.5rem)] max-w-[540px] lg:bottom-auto lg:top-[112px] items-center justify-between gap-4 rounded-[4px_20px_4px_20px] px-5 py-3.5 text-[0.97rem] font-medium shadow-[0_12px_36px_rgba(18,36,26,0.22)] ${
               statusMessage.tone === 'ok' ? 'bg-ink text-mist' : 'bg-laterite-deep text-mist'
             }`}
           >
@@ -274,7 +280,7 @@ export function DashboardPage() {
       <main className="flex-1">
         {/* The living plot: sky, tree and soil fill the first screen */}
         <section className="relative -mt-[64px] bg-sky lg:min-h-[max(100svh,860px)]">
-          <div className="relative mx-auto grid max-w-[1360px] px-5 pt-[88px] sm:px-8 lg:min-h-[max(100svh,860px)] lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[1fr_auto] lg:gap-x-10 lg:px-10 lg:pb-7 lg:pt-[100px]">
+          <div className="relative mx-auto grid max-w-[1360px] px-5 pt-[112px] sm:px-8 lg:min-h-[max(100svh,860px)] lg:grid-cols-[minmax(0,1fr)_350px] lg:grid-rows-[1fr_auto] lg:gap-x-10 lg:px-10 lg:pb-7 lg:pt-[96px]">
             {/* Member and balance */}
             <div className="relative z-10 lg:pointer-events-none lg:max-w-[330px]">
               <p className="eyebrow text-neem">Earthly Growth Dashboard</p>
@@ -329,6 +335,7 @@ export function DashboardPage() {
                 points={displayedPoints}
                 initialPoints={0}
                 pulseKey={pulseKey}
+                paused={cinematicOpen}
                 growSpeed={showCelebrationCanvas ? 1 : 2}
                 groundLine={0.76}
                 scale={1.15}
@@ -340,6 +347,7 @@ export function DashboardPage() {
                 points={displayedPoints}
                 initialPoints={0}
                 pulseKey={pulseKey}
+                paused={cinematicOpen}
                 growSpeed={showCelebrationCanvas ? 1 : 2}
                 originX={0.47}
                 groundLine={0.71}
@@ -347,9 +355,27 @@ export function DashboardPage() {
               />
             </div>
 
+            {/* Points just earned, rising off the tree */}
+            <AnimatePresence>
+              {award && !cinematicOpen && (
+                <motion.p
+                  key={award.id}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, y: 70, scale: 0.6 }}
+                  animate={{ opacity: [0, 1, 1, 0], y: [70, 0, -20, -90], scale: [0.6, 1.08, 1, 0.95] }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 2.4, times: [0, 0.18, 0.7, 1] }}
+                  onAnimationComplete={() => setAward(null)}
+                  className="display tabular pointer-events-none absolute left-1/2 top-[430px] z-20 -translate-x-1/2 whitespace-nowrap rounded-[6px_28px_6px_28px] bg-shoot px-6 py-3 text-[2.4rem] leading-none text-ink lg:left-[47%] lg:top-[24%] lg:text-[3.2rem]"
+                >
+                  +{award.points} pts
+                </motion.p>
+              )}
+            </AnimatePresence>
+
             {/* Redeem and preview controls */}
             <aside className="relative z-10 order-last -mx-5 space-y-4 bg-humus px-5 pb-4 pt-6 sm:-mx-8 sm:px-8 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:p-0">
-              <div className="leaf-panel bg-mist p-6">
+              <div className="relative rounded-[10px] bg-mist px-6 pb-5 pt-6 shadow-[0_18px_40px_rgba(18,36,26,0.16)]">
                 <h2 className="flex items-center gap-2.5 text-[1.45rem] leading-tight">
                   <QrCode className="h-5 w-5 text-leaf" />
                   Redeem a pack code
@@ -377,7 +403,9 @@ export function DashboardPage() {
                 </form>
 
                 {unclaimedSampleCodes.length > 0 && (
-                  <div className="mt-4">
+                  <div className="ticket-tear -mx-6 mt-5 px-6 pt-4">
+                    <span aria-hidden="true" className="absolute -left-3 -top-3 h-6 w-6 rounded-full bg-[#d9e2d6]" />
+                    <span aria-hidden="true" className="absolute -right-3 -top-3 h-6 w-6 rounded-full bg-[#e6e6d3]" />
                     <p className="text-[0.9rem] font-semibold text-ink-soft">Unused sample codes</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {unclaimedSampleCodes.map((c) => (
@@ -564,7 +592,7 @@ export function DashboardPage() {
               </p>
             </div>
           ) : (
-            <div className="mt-10 grid gap-x-10 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3">
               {userTrees.map((tree, idx) => (
                 <motion.article
                   key={tree.tree_id}
@@ -573,10 +601,18 @@ export function DashboardPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5 }}
                   onClick={() => setSelectedTree(tree)}
-                  className="group cursor-pointer"
+                  className={`group cursor-pointer ${
+                    idx > 0
+                      ? ''
+                      : userTrees.length === 1
+                        ? 'md:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-[1.45fr_1fr] lg:items-center lg:gap-14'
+                        : 'md:col-span-2 lg:row-span-2'
+                  }`}
                 >
                   <div
-                    className={`${idx % 2 ? 'leaf-frame-flip' : 'leaf-frame'} aspect-[5/4] bg-dew`}
+                    className={`${idx % 2 ? 'leaf-frame-flip' : 'leaf-frame'} bg-dew ${
+                      idx === 0 ? 'aspect-[5/4] md:aspect-[16/9]' : 'aspect-[5/4]'
+                    }`}
                   >
                     <img
                       src={tree.photo_url}
@@ -584,6 +620,7 @@ export function DashboardPage() {
                       className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-[1.06]"
                     />
                   </div>
+                  <div>
                   <div className="mt-5 flex items-center justify-between gap-2">
                     <span className="font-mono text-[0.86rem] font-medium text-leaf">
                       {tree.tree_id}
@@ -596,7 +633,13 @@ export function DashboardPage() {
                       {tree.status === 'PLANTED' ? 'Planted' : 'Pending planting'}
                     </span>
                   </div>
-                  <h3 className="mt-2 text-[1.55rem] leading-[1.1]">{tree.dedication_name}</h3>
+                  <h3
+                    className={
+                      idx === 0
+                        ? 'mt-3 text-[clamp(2rem,3.6vw,3.3rem)] leading-[1]'
+                        : 'mt-2 text-[1.55rem] leading-[1.1]'
+                    }
+                  >{tree.dedication_name}</h3>
                   <p className="mt-1 text-ink-soft">{tree.species}</p>
                   <p className="text-[0.95rem] text-ink-soft">
                     {tree.location_label} · {formatShortDate(tree.planted_at ?? tree.allocated_at)}
@@ -622,6 +665,7 @@ export function DashboardPage() {
                       Field record
                     </button>
                   </div>
+                  </div>
                 </motion.article>
               ))}
             </div>
@@ -630,19 +674,39 @@ export function DashboardPage() {
 
         {/* Activity ledger */}
         <section className="bg-dew">
-          <div className="mx-auto grid max-w-[1360px] gap-8 px-5 py-16 sm:px-8 md:py-24 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
+          <div className="mx-auto grid max-w-[1360px] gap-8 px-5 pb-24 pt-16 sm:px-8 md:pb-36 md:pt-24 lg:grid-cols-[1fr_2fr] lg:gap-16 lg:px-10">
             <div>
               <p className="eyebrow text-leaf">Ledger history</p>
               <h2 className="mt-1.5 text-[clamp(1.9rem,3.4vw,2.8rem)] leading-[1]">
                 Recent activity
               </h2>
             </div>
-            <ul className="divide-y divide-ink/15">
-              {activity.slice(0, 8).map((entry) => (
+            <ul className="relative">
+              <motion.span
+                aria-hidden="true"
+                initial={{ scaleY: 0 }}
+                whileInView={{ scaleY: 1 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute bottom-6 left-[11px] top-2 w-[3px] origin-top rounded-full bg-leaf"
+              />
+              {activity.slice(0, 8).map((entry, i) => (
                 <li
                   key={entry.id}
-                  className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 first:pt-0"
+                  className="relative grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-1 py-4 pl-12 first:pt-0"
                 >
+                  <motion.span
+                    aria-hidden="true"
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.45, delay: 0.15 + i * 0.09 }}
+                    className={`absolute top-5 h-5 w-5 ${
+                      i % 2
+                        ? '-left-[8px] origin-bottom-right rounded-[75%_0_75%_0]'
+                        : 'left-[13px] origin-bottom-left rounded-[0_75%_0_75%]'
+                    } ${entry.kind === 'milestone' ? 'bg-laterite' : 'bg-leaf'}`}
+                  />
                   <div>
                     <p className="text-[1.05rem] font-semibold">{entry.label}</p>
                     <p className="text-[0.93rem] text-ink-soft">{entry.detail}</p>
@@ -663,6 +727,13 @@ export function DashboardPage() {
       </main>
 
       <Footer />
+
+      <TreeUnlockCinematic
+        open={cinematicOpen}
+        finished={treeToDedicate !== null}
+        treeNumber={user.trees_earned_count}
+        onFinish={() => setTreeToDedicate(newlyUnlockedTree)}
+      />
 
       <TreeDedicationModal
         tree={treeToDedicate}

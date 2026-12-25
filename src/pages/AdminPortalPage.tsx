@@ -135,7 +135,7 @@ export function AdminPortalPage() {
     <div className="min-h-screen flex flex-col bg-mist">
       <Navbar />
 
-      <main className="flex-1 mx-auto w-full max-w-[1360px] px-5 py-10 sm:px-8 lg:px-10 md:py-12">
+      <main className="flex-1 mx-auto w-full max-w-[1360px] px-5 pb-28 pt-14 sm:px-8 lg:px-10">
         <div className="flex flex-col gap-4 border-b border-ink/12 pb-7 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="eyebrow text-laterite">

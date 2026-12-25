@@ -148,3 +148,56 @@ h3 {
     transition: none;
   }
 }
+
+/* Footer: the crown on the "l" breathes and sheds a leaf now and then */
+@keyframes crownSway {
+  from {
+    rotate: -1.6deg;
+  }
+  to {
+    rotate: 1.6deg;
+  }
+}
+
+.footer-crown {
+  transform-origin: 50% 100%;
+  animation: crownSway 3.6s ease-in-out infinite alternate;
+}
+
+@keyframes leafFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(-46px, 11cqw, 0) rotate(150deg);
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, min(24vw, 330px), 0) rotate(330deg);
+  }
+}
+
+.footer-fall {
+  opacity: 0;
+  animation: leafFall 8.5s linear infinite;
+}
+
+/* Pack ticket: punched on both sides along the tear line */
+.ticket-tear {
+  position: relative;
+  border-top: 2px dashed color-mix(in srgb, var(--color-ink) 28%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-crown,
+  .footer-fall {
+    animation: none;
+  }
+}
